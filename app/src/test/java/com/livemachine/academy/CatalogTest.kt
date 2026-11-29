@@ -17,16 +17,16 @@ class CatalogTest {
         MachineCatalog.ELECTRIBE_ID, MachineCatalog.CIRCUIT_TRACKS_ID, CatalogMachines.digitaktII.id, CatalogMachines.drumBruteImpact.id,
         CatalogMachines.miniBrute2S.id, CatalogMachines.octatrackMkII.id, CatalogMachines.dfam.id, CatalogMachines.take5.id, CatalogMachines.deluge.id, CatalogMachines.sp404MkII.id,
         CatalogMachines.tr8s.id, CatalogMachines.td3.id, CatalogMachines.hydrasynthDesktop.id, CatalogMachines.op1Field.id,
-        CatalogMachines.abletonLive12.id,
+        CatalogMachines.abletonLive12.id, CatalogMachines.abletonLive11.id,
     )
     private val pending = all.filter { it.id !in withCourse }
 
     @Test
-    fun `catalogue de 21 entrees aux identifiants et prefixes uniques`() {
-        assertEquals(21, all.size)
-        assertEquals(21, all.map { it.id }.toSet().size)
+    fun `catalogue de 22 entrees aux identifiants et prefixes uniques`() {
+        assertEquals(22, all.size)
+        assertEquals(22, all.map { it.id }.toSet().size)
         val prefixes = all.map { it.progressPrefix }.filter { it.isNotEmpty() }
-        assertEquals(20, prefixes.size)
+        assertEquals(21, prefixes.size)
         assertEquals(prefixes.size, prefixes.toSet().size)
         prefixes.forEach { p -> assertTrue(p, prefixes.none { it != p && it.startsWith(p) }) }
     }

@@ -23,6 +23,7 @@ Renommer le PDF exactement comme indiqué : le nom est associé à la machine da
 | ASM Hydrasynth Desktop | `asm-hydrasynth-desktop.pdf` | Owner's Manual Version 2.0 (Keyboard/Desktop, EN ; p. 2–121, pages = PDF) — cours rédigé (v2.11.0) ; original `Hydrasynth_KB_DR_Owners_Manual_2.2.0.pdf` |
 | Teenage Engineering OP-1 field | `teenage-engineering-op-1-field.pdf` | User guide firmware 1.7.0 (REV 10, EN ; pages du PDF 2–70, non numérotées) — cours rédigé (v2.12.0) ; original `69f248938d433104c4dd1846_original.pdf` |
 | Ableton Live 12 (logiciel) | `ableton-live-12-fr.pdf` | Manuel de référence Live 12, français (1032 p., pages imprimées = PDF), téléchargé sur ableton.com — cours rédigé (v2.23.0) |
+| Ableton Live 11 (logiciel) | `ableton-live-11-fr.pdf` | Manuel de référence Live 11 (11.2.10), français (931 p., pages imprimées = PDF), téléchargé sur ableton.com — cours rédigé (v2.24.0) |
 
 ## Reçus, cours à rédiger
 Aucun (v2.12.0).

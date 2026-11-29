@@ -259,6 +259,20 @@ object CatalogMachines {
         modules = AbletonLive12Content.modules,
         sections = AbletonLive12Content.sections,
     ).let(DerivedExtras::complete)
+    /** Logiciel : cours complet d'après le manuel de référence officiel Live 11 (v2.24.0). */
+    val abletonLive11 = pending(
+        "ableton-live-11", "abl11-", "Ableton", "Live 11", SOFTWARE, "Logiciel de création musicale (DAW)",
+        "Version précédente d'Ableton Live, toujours très utilisée : composer, sampler, mixer et jouer en live.",
+        "Créer ta propre musique de A à Z à la souris : samples, rythmes, sons, arrangement, mixage et live.",
+        "Écran Session : scènes, clips et macros joués en direct.",
+        listOf("Hardtek", "Tribe", "Acidcore", "Mentalcore", "Techno", "Expérimental"),
+        ManualSpec("ableton-live-11-fr.pdf", "Manuel de référence Ableton Live 11, version française (Ableton)"),
+    ).copy(
+        note = AbletonLive11Content.note,
+        sourcesLabel = AbletonLive11Content.sourcesLabel,
+        modules = AbletonLive11Content.modules,
+        sections = AbletonLive11Content.sections,
+    ).let(DerivedExtras::complete)
     val seqtrak = pending(
         "yamaha-seqtrak", "sqt-", "Yamaha", "SEQTRAK", GROOVEBOX, "Groovebox portable",
         "Groovebox portable : batterie, synthés, sampler et séquenceur dans un seul appareil.",
@@ -288,6 +302,6 @@ object CatalogMachines {
     val all = listOf(
         digitaktII, octatrackMkII, mpcOnePlus, sp404MkII, tr8s, drumBruteImpact, dfam,
         td3, miniBrute2S, hydrasynthDesktop, take5, zeroCoast,
-        deluge, seqtrak, trackerPlus, op1Field, pyramidMk3, torsoT1, abletonLive12,
+        deluge, seqtrak, trackerPlus, op1Field, pyramidMk3, torsoT1, abletonLive12, abletonLive11,
     )
 }

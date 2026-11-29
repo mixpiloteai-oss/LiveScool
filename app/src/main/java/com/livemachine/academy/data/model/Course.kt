@@ -66,6 +66,9 @@ enum class ManualDoc(val label: String, val validPages: IntRange) {
 
     /** Manuel de référence Ableton Live 12, version française (pages imprimées = PDF). */
     ABLETON_LIVE_12_MANUAL("Manuel Ableton Live 12", 1..1032),
+
+    /** Manuel de référence Ableton Live 11 (version 11.2.10), version française (pages imprimées = PDF). */
+    ABLETON_LIVE_11_MANUAL("Manuel Ableton Live 11", 1..931),
 }
 
 /** Référence vers un document officiel (chapitre + pages). */
