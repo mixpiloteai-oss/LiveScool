@@ -89,6 +89,7 @@ Kotlin 2.1.20, Compose + Material 3 (sombre, magenta), MVVM + StateFlow, Navigat
 
 ## Déploiement backend
 - Cloud Run `livescool` (europe-west1), URL `https://livescool-234303726601.europe-west1.run.app`, Buildpacks, contexte `/backend/assistant`, branche `^ccr-da6a4977-k0rjt6$` : chaque push redéploie. Secret `ANTHROPIC_API_KEY` (rôle « Accesseur de secrets » accordé à `234303726601-compute@developer.gserviceaccount.com`), `PLAY_PACKAGE_NAME`. `/health` → `configured` ; clé absente = 503 `provider_not_configured`.
+- Forum : Firestore natif `(default)` europe-west1 créé le 29/11/2026 (projet `machine-live-school`), rôle `roles/datastore.user` au compte compute, variables `FORUM_STORE=firestore`, `FORUM_ADMIN_KEY`, `FORUM_SALT` (révision `livescool-00046`) ; `/health` → `"forum":"firestore"`.
 - Assistant validé sur téléphone. Variable de dépôt `LMA_ASSISTANT_URL` définie ; APK de test : run « Publier l'APK » 45993696327.
 
 ## Priorité actuelle : 20 machines
