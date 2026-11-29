@@ -59,7 +59,8 @@ jobs:
           set -e
           VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
           mkdir -p out
-          for f in $(find desktop/build/compose/binaries -type f \( -name '*.msi' -o -name '*.dmg' -o -name '*.deb' \)); do
+          # Les noms contiennent des espaces (« Live Machine Academy-… ») : lecture ligne par ligne.
+          find desktop/build/compose/binaries -type f \( -name '*.msi' -o -name '*.dmg' -o -name '*.deb' \) | while IFS= read -r f; do
             ext="${f##*.}"
             cp "$f" "out/LiveMachineAcademy-$VERSION-${{ matrix.label }}.$ext"
           done
