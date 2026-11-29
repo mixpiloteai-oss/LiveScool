@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   release:
@@ -112,4 +113,6 @@ jobs:
           gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" \
             --title "Live Machine Academy $VERSION" \
-            --notes "APK Android à installer sur le téléphone. Prendre le fichier -debug.apk (ou -release.apk, optimisé). Voir README pour l'installation."
+            --notes "Téléphone Android : fichier -release.apk (ou -debug.apk). Ordinateur : -windows.msi (Windows), -mac-apple-silicon.dmg (Mac M1/M2/M3/M4) ou -mac-intel.dmg (ancien Mac), ajoutés quelques minutes après par le workflow « App de bureau ». Voir README pour l'installation."
+          # Installeurs PC/Mac : construits et ajoutés à cette Release par le workflow de bureau.
+          gh workflow run desktop.yml --ref "$GITHUB_REF_NAME" -f publish=true

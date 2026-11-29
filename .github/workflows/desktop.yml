@@ -1,0 +1,100 @@
+name: App de bureau (Windows, macOS)
+
+# Construit l'application de bureau (Compose for Desktop) sur chaque système :
+# - Windows : installeur .msi
+# - macOS : .dmg pour Apple Silicon (M1…) et pour Mac Intel
+# - Linux : .deb
+# À chaque push : fichiers en artefacts du workflow. Avec publish=true (lancé aussi par « Publier l'APK ») :
+# fichiers ajoutés à la Release GitHub v<version>.
+on:
+  push:
+    branches: ["ccr-da6a4977-k0rjt6"]
+    paths:
+      - "desktop/**"
+      - "app/src/main/java/**"
+      - "app/build.gradle.kts"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Ajouter les installeurs à la Release GitHub v<version>"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+          - os: macos-latest
+            label: mac-apple-silicon
+          - os: macos-13
+            label: mac-intel
+          - os: ubuntu-latest
+            label: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Installeur
+        shell: bash
+        env:
+          # Adresse publique du backend (variable de dépôt, pas un secret).
+          LMA_ASSISTANT_URL: ${{ vars.LMA_ASSISTANT_URL }}
+        run: ./gradlew --no-daemon -p desktop packageDistributionForCurrentOS
+      - name: Rassembler
+        shell: bash
+        run: |
+          set -e
+          VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          mkdir -p out
+          for f in $(find desktop/build/compose/binaries -type f \( -name '*.msi' -o -name '*.dmg' -o -name '*.deb' \)); do
+            ext="${f##*.}"
+            cp "$f" "out/LiveMachineAcademy-$VERSION-${{ matrix.label }}.$ext"
+          done
+          ls -la out
+          test -n "$(ls out)"
+          # Aucun secret dans les paquets (seule l'adresse publique du serveur est embarquée).
+          for f in out/*; do
+            if grep -a -l -E "sk-ant-[A-Za-z0-9_-]{10,}|BEGIN (RSA |EC )?PRIVATE KEY|xkeysib-" "$f"; then echo "ERREUR : secret potentiel dans $f"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.label }}
+          path: out/
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Ajouter à la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          TAG="v$VERSION"
+          ls -la dist
+          (cd dist && sha256sum * > SHA256SUMS-desktop.txt)
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Live Machine Academy $VERSION" \
+              --notes "Installeurs PC et Mac. Voir README pour l'installation."
+          fi
+          gh release upload "$TAG" dist/* --clobber

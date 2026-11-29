@@ -12,6 +12,19 @@ Détails du projet : [PROJECT_RULES.md](PROJECT_RULES.md).
 
 Depuis un ordinateur avec le téléphone en USB (débogage USB activé) : `adb install LiveMachineAcademy-<version>-debug.apk`.
 
+## Installer sur un ordinateur (Windows ou Mac)
+
+Dans la Release GitHub, prendre :
+- **Windows 10/11** : `LiveMachineAcademy-<version>-windows.msi` → double-clic. Windows peut afficher « Windows a protégé
+  votre ordinateur » (application non signée) : **Informations complémentaires → Exécuter quand même**.
+- **Mac M1/M2/M3/M4** : `-mac-apple-silicon.dmg` ; **Mac Intel** : `-mac-intel.dmg` (Menu  → À propos de ce Mac → Puce/Processeur).
+  Ouvrir le .dmg, glisser l'app dans Applications. Au premier lancement, macOS bloque l'app non signée :
+  **Réglages Système → Confidentialité et sécurité → Ouvrir quand même** (ou clic droit sur l'app → Ouvrir).
+- **Linux** : `-linux.deb`.
+
+Mêmes cours, quiz, défis, forum, assistant et compte que sur le téléphone. Connecte-toi avec le même compte pour
+retrouver ta progression. Pas d'analyse audio ni de repérage photo sur ordinateur.
+
 ## Compiler
 JDK 17 + SDK Android (compileSdk 35) :
 ```bash
