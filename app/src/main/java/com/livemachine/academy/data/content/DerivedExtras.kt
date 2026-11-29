@@ -18,14 +18,6 @@ internal object DerivedExtras {
             .distinctBy { it.name }
             .mapIndexed { i, c -> IdentifiableControl("${prefix}photo-${i + 1}", c.name, c.role, c.manualRef!!) }
 
-    /** Mots qui désignent chaque style dans les indications d'exercice et les conseils de style. */
-    private val keywords = mapOf(
-        MusicStyle.HARDTEK to "hardtek",
-        MusicStyle.TRIBE to "tribe",
-        MusicStyle.ACIDCORE to "acid",
-        MusicStyle.MENTALCORE to "mental",
-    )
-
     private const val PARTS = 3
 
     /**
@@ -38,10 +30,12 @@ internal object DerivedExtras {
         if (lessons.isEmpty()) return emptyList()
         val moduleNumber = machine.modules.associate { it.id to it.number }
         val guides = MachineStyles.of(machine)
-        return MusicStyle.entries.map { style ->
-            val key = keywords.getValue(style)
-            val citing = lessons.filter { it.exercise?.styleHint?.lowercase()?.contains(key) == true }
-            val guide = guides.firstOrNull { it.style.lowercase().contains(key) }
+        val core = listOf(MusicStyle.HARDTEK, MusicStyle.TRIBE, MusicStyle.ACIDCORE, MusicStyle.MENTALCORE)
+        val covered = machine.challenges.map { it.style }.toSet()
+        val targets = (core + guides.mapNotNull { MusicStyle.fromName(it.style) }).distinct().filter { it !in covered }
+        return targets.map { style ->
+            val citing = lessons.filter { style.citedIn(it.exercise?.styleHint) }
+            val guide = guides.firstOrNull { MusicStyle.fromName(it.style) == style }
             val advised = machine.modules.filter { m -> guide?.howTo?.lowercase()?.contains(m.title.lowercase()) == true }
                 .flatMap { m -> lessons.filter { it.moduleId == m.id } }
             val chosen = mutableListOf<com.livemachine.academy.data.model.Lesson>()
@@ -81,9 +75,9 @@ internal object DerivedExtras {
         return found.minByOrNull { it.first }?.second
     }
 
-    /** Ajoute commandes photo et défis à une machine qui n'en a pas encore. */
+    /** Ajoute commandes photo (si absentes) et un défi pour chaque style de la machine qui n'en a pas encore. */
     fun complete(machine: MachineProfile): MachineProfile = machine.copy(
         identifiableControls = machine.identifiableControls.ifEmpty { photoControls(machine.progressPrefix, machine.sections) },
-        challenges = machine.challenges.ifEmpty { challenges(machine) },
+        challenges = machine.challenges + challenges(machine),
     )
 }

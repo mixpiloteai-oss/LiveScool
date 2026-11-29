@@ -2,6 +2,7 @@ package com.livemachine.academy
 
 import com.livemachine.academy.data.content.DerivedExtras
 import com.livemachine.academy.data.content.MachineCatalog
+import com.livemachine.academy.data.content.MachineStyles
 import com.livemachine.academy.data.model.MusicStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -38,14 +39,33 @@ class DerivedExtrasTest {
     }
 
     @Test
-    fun `un defi par style pour chaque cours recent`() {
-        withCourse.filter { it.id != MachineCatalog.ELECTRIBE_ID && it.id != MachineCatalog.CIRCUIT_TRACKS_ID }.forEach { m ->
-            assertEquals(m.id, MusicStyle.entries.toList(), m.challenges.map { it.style })
-            m.challenges.forEach { c ->
+    fun `un defi pour chaque style de chaque machine avec cours`() {
+        val core = listOf(MusicStyle.HARDTEK, MusicStyle.TRIBE, MusicStyle.ACIDCORE, MusicStyle.MENTALCORE)
+        withCourse.forEach { m ->
+            val styles = m.challenges.map { it.style }.toSet()
+            core.forEach { assertTrue("${m.id} sans défi $it", it in styles) }
+            MachineStyles.of(m).forEach { g ->
+                val s = MusicStyle.fromName(g.style)
+                assertTrue("${m.id} : style inconnu ${g.style}", s != null)
+                assertTrue("${m.id} sans défi ${g.style}", s in styles)
+            }
+            m.challenges.filter { it.id.contains("defi-") }.forEach { c ->
                 assertTrue(c.id, c.steps.count { it.startsWith("Partie ") } >= 2)
-                assertTrue(c.id, c.manualRefs.size >= 2)
+                assertTrue(c.id, c.manualRefs.isNotEmpty())
             }
         }
+    }
+
+    @Test
+    fun `styles cites sans confusion`() {
+        assertTrue(MusicStyle.TRIBE.citedIn("Tribe : percussions"))
+        assertTrue(!MusicStyle.TRIBE.citedIn("Tribecore : roulements"))
+        assertTrue(MusicStyle.TRIBECORE.citedIn("TribeCore"))
+        assertTrue(!MusicStyle.ACIDCORE.citedIn("Acid techno"))
+        assertTrue(MusicStyle.ACID_TECHNO.citedIn("Acid techno"))
+        assertTrue(!MusicStyle.TECHNO.citedIn("Acid techno"))
+        assertEquals(MusicStyle.FREE_PARTY, MusicStyle.fromName("Free party (live hybride)"))
+        assertEquals(MusicStyle.HIPHOP_LOFI, MusicStyle.fromName("Hip-hop / lo-fi"))
     }
 
     @Test

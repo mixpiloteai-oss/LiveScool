@@ -30,7 +30,7 @@ object MachineCatalog {
             ManualSpec("ER2ER2S_OM_EFGS2.pdf", "manuel d'utilisation electribe / electribe sampler (Korg)"),
             ManualSpec("39d238e0f840ee25e68f1618517b4731.pdf", "electribe sampler Parameter Guide (Korg)"),
         ),
-    )
+    ).let(DerivedExtras::complete)
 
     val circuitTracks = MachineProfile(
         id = CIRCUIT_TRACKS_ID,
@@ -51,7 +51,7 @@ object MachineCatalog {
         pedagogy = "Comprendre les pistes synthé, batterie et MIDI d'une groovebox complète, avec macros et automations.",
         liveUse = "Patterns, mutes, macros et transitions joués en direct.",
         manuals = listOf(ManualSpec("Circuit Tracks User Guide Version 2 - FR.pdf", "Circuit Tracks User Guide V2, français (Novation)")),
-    )
+    ).let(DerivedExtras::complete)
 
     /** Catalogue complet : 20 machines (2 avec cours, 18 en attente de leur manuel officiel). */
     val all: List<MachineProfile> = listOf(electribe, circuitTracks) + CatalogMachines.all

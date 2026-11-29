@@ -83,7 +83,7 @@ fun ChallengesScreen(
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { FilterChip(selected = style == null, onClick = { style = null }, label = { Text("Tous") }) }
-                    items(MusicStyle.entries) { s ->
+                    items(MusicStyle.entries.filter { s -> state.challenges.any { it.style == s } }) { s ->
                         FilterChip(selected = style == s, onClick = { style = if (style == s) null else s }, label = { Text(s.label) })
                     }
                 }
