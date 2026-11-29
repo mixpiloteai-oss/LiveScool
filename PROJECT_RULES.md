@@ -109,6 +109,7 @@ Kotlin 2.1.20, Compose + Material 3 (sombre, magenta), MVVM + StateFlow, Navigat
 - Tous les manuels reçus ont leur cours (14 machines).
 - v2.13.0 `DerivedExtras` : pour les 12 cours récents, commandes photo = commandes de la fiche (avec `ManualRef`), défis par style = exercices de leçon dont l'indication de style nomme hardtek/tribe/acid/mental (2 max par style, ids `<leçon>-defi`). Rien de nouveau inventé. Tests `DerivedExtrasTest`. Script émulateur `scripts/screenshots.sh courses` (12 machines : catalogue, fiche, module 1, leçon 1, quiz, défis, photo, plantages logcat) ; workflow `screenshots.yml` `script_mode=courses` (≈ 75 min, délai 100 min, rebase avant push des captures). 29/11/2026 : run 46262141318 vert, 110 captures, aucun plantage.
 - v2.13.1 : source des commandes de leçon affichée avec le nom exact du manuel (plus de minuscules forcées).
+- v2.14.0 `MachineStyles` : 4 à 8 styles par machine (105 conseils pour les 14 cours + styles généraux pour les 6 machines en attente), chacun avec rôle de la machine et modules du parcours à travailler (aucune fonction nouvelle ; tempos indicatifs). Section « Styles possibles » sur la fiche, styles listés dans le catalogue. Tests `MachineStylesTest` (modules cités existants).
 - Manuels manquants (6) : MPC One+, 0-Coast, SEQTRAK, Tracker+, Pyramid MK3 (manuel officiel), T-1.
 
 ## Prochaine tâche

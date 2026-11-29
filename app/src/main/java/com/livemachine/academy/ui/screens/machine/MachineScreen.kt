@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.machine
 
+import com.livemachine.academy.data.content.MachineStyles
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -132,7 +133,26 @@ fun MachineScreen(
                         Spacer(Modifier.height(8.dp))
                         InfoLine("Intérêt pédagogique", machine.pedagogy)
                         InfoLine("En live", machine.liveUse)
-                        if (machine.styles.isNotEmpty()) InfoLine("Styles", machine.styles.joinToString(" · "))
+                    }
+                }
+            }
+            val styleGuides = MachineStyles.of(machine)
+            if (styleGuides.isNotEmpty()) {
+                item {
+                    SectionCard {
+                        Text("Styles possibles (${styleGuides.size})", style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Conseils musicaux ; les réglages précis sont dans les modules du parcours.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        styleGuides.forEach { g ->
+                            Spacer(Modifier.height(10.dp))
+                            Text(g.style, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+                            Text(g.role, style = MaterialTheme.typography.bodyMedium)
+                            Text(g.howTo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }

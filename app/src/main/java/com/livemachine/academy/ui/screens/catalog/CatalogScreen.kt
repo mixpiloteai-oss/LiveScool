@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.catalog
 
+import com.livemachine.academy.data.content.MachineStyles
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -152,9 +153,9 @@ private fun MachineCard(machine: MachineProfile, selected: Boolean, onClick: () 
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (machine.styles.isNotEmpty()) {
+                if (MachineStyles.names(machine).isNotEmpty()) {
                     Text(
-                        machine.styles.joinToString(" · "),
+                        MachineStyles.names(machine).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
