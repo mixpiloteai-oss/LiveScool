@@ -32,7 +32,7 @@ internal object DerivedExtras {
         val text = lessonText(l)
         return (if (style.citedIn(l.exercise?.styleHint)) 12 else 0) +
             (if (l.moduleId in advisedModules) 6 else 0) +
-            keywords.sumOf { k -> if (text.contains(k)) 2 else 0 }
+            keywords.count { text.contains(it) } * 2
     }
 
     /**
