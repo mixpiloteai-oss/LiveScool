@@ -3,6 +3,7 @@ package com.livemachine.academy.ui.screens.challenges
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -124,7 +125,20 @@ fun ChallengesScreen(
                         )
                     } else {
                         Spacer(Modifier.height(8.dp))
-                        ch.steps.forEachIndexed { i, step -> Text("${i + 1}. $step", style = MaterialTheme.typography.bodyMedium) }
+                        var n = 0
+                        ch.steps.forEach { step ->
+                            if (step.startsWith(" ")) {
+                                Text(step.trim(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 14.dp, top = 2.dp))
+                            } else {
+                                n++
+                                Text(
+                                    "$n. $step",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (step.startsWith("Partie ")) FontWeight.SemiBold else null,
+                                    modifier = Modifier.padding(top = 6.dp),
+                                )
+                            }
+                        }
                         Spacer(Modifier.height(6.dp))
                         Text("Réussi si : ${ch.successCriteria}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))

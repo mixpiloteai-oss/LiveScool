@@ -8,7 +8,7 @@ import com.livemachine.academy.data.model.StyleChallenge
 /**
  * Commandes photo et défis par style construits uniquement à partir du contenu déjà vérifié d'un cours :
  * - commandes photo = commandes de la fiche (chacune cite sa page du manuel) ;
- * - défis = un par style, enchaînant 3 exercices de leçon vérifiés (étapes, critères et références des leçons).
+ * - défis = un par style, enchaînant 3 leçons vérifiées : commandes (avec page), réglages, exercice et critères de chaque leçon.
  * Rien n'est inventé : aucune nouvelle information machine n'est ajoutée.
  */
 internal object DerivedExtras {
@@ -29,6 +29,7 @@ internal object DerivedExtras {
         val lessons = machine.modules.flatMap { it.lessons }.filter { it.exercise != null }
         if (lessons.isEmpty()) return emptyList()
         val moduleNumber = machine.modules.associate { it.id to it.number }
+        val moduleTitle = machine.modules.associate { it.id to it.title }
         val guides = MachineStyles.of(machine)
         val core = listOf(MusicStyle.HARDTEK, MusicStyle.TRIBE, MusicStyle.ACIDCORE, MusicStyle.MENTALCORE)
         val covered = machine.challenges.map { it.style }.toSet()
@@ -47,21 +48,43 @@ internal object DerivedExtras {
             StyleChallenge(
                 id = "${machine.progressPrefix}defi-${style.name.lowercase()}",
                 style = style,
-                title = "Défi ${style.label} : ${chosen.joinToString(" + ") { it.exercise!!.title }}",
+                title = "${style.label} sur ${machine.name} : ${chosen.joinToString(" + ") { it.exercise!!.title }}",
                 requiredModuleId = last.moduleId,
                 goal = (guide?.role?.let { "$it " } ?: "") +
-                    "Enchaîne ces exercices dans un même morceau d'au moins 2 minutes, joué d'une traite.",
-                steps = chosen.flatMapIndexed { i, l ->
-                    val ex = l.exercise!!
-                    listOf("Partie ${i + 1} — ${ex.title} (module ${moduleNumber[l.moduleId]}, leçon « ${l.title} »)") +
-                        ex.instructions.map { "   $it" }
-                } + "Joue l'ensemble sans t'arrêter, en ${style.label.lowercase()}.",
+                    "Mini-morceau d'au moins 2 minutes sur ta ${machine.name}, joué d'une traite : chaque partie " +
+                    "reprend les commandes, les réglages et l'exercice d'une leçon vérifiée du parcours.",
+                steps = chosen.flatMapIndexed { i, l -> partSteps(i + 1, l, moduleNumber, moduleTitle) } +
+                    listOfNotNull(
+                        guide?.howTo?.let { "Pour aller plus loin en ${style.label.lowercase()} sur ${machine.name} : $it" },
+                        "Enchaîne les ${chosen.size} parties sans t'arrêter, en ${style.label.lowercase()}.",
+                    ),
                 successCriteria = chosen.joinToString(" ") { it.exercise!!.successCriteria } +
                     " Le morceau tient 2 minutes sans coupure.",
-                manualRefs = chosen.flatMap { it.manualRefs }.distinct(),
+                manualRefs = chosen.flatMap { l -> l.manualRefs + l.controls.mapNotNull { it.manualRef } }.distinct(),
             )
         }
     }
+
+    /** Lignes d'une partie : en-tête, commandes de la leçon (avec page), réglages, exercice, indication de style. */
+    private fun partSteps(
+        n: Int,
+        l: com.livemachine.academy.data.model.Lesson,
+        moduleNumber: Map<String, Int>,
+        moduleTitle: Map<String, String>,
+    ): List<String> {
+        val ex = l.exercise!!
+        val controls = l.controls.joinToString(" ; ") { c ->
+            c.name + (c.manualRef?.let { " (${it.doc.label} p. ${it.pages})" } ?: "")
+        }
+        return listOf("Partie $n — ${ex.title} · module ${moduleNumber[l.moduleId]} « ${moduleTitle[l.moduleId]} », leçon « ${l.title} »") +
+            listOfNotNull(controls.takeIf { it.isNotBlank() }?.let { "$INDENT Commandes : $it" }) +
+            l.steps.map { "$INDENT Réglage : $it" } +
+            ex.instructions.map { "$INDENT À faire : $it" } +
+            listOfNotNull(ex.styleHint?.let { "$INDENT Style : $it" })
+    }
+
+    /** Préfixe des lignes de détail d'une partie (affichées en retrait, sans numéro). */
+    const val INDENT = "   •"
 
     /** Style principal : le premier nommé dans l'indication de style de l'exercice. */
     fun styleOf(hint: String?): MusicStyle? {

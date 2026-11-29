@@ -52,6 +52,10 @@ class DerivedExtrasTest {
             m.challenges.filter { it.id.contains("defi-") }.forEach { c ->
                 assertTrue(c.id, c.steps.count { it.startsWith("Partie ") } >= 2)
                 assertTrue(c.id, c.manualRefs.isNotEmpty())
+                assertTrue(c.id, c.title.contains(m.name))
+                assertTrue(c.id, c.steps.any { it.contains("Commandes :") && it.contains(" p. ") })
+                assertTrue(c.id, c.steps.any { it.contains("Réglage :") })
+                assertTrue(c.id, c.steps.any { it.contains("À faire :") })
             }
         }
     }

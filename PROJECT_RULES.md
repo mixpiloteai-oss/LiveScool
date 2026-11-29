@@ -112,6 +112,7 @@ Kotlin 2.1.20, Compose + Material 3 (sombre, magenta), MVVM + StateFlow, Navigat
 - v2.14.0 `MachineStyles` : 4 à 8 styles par machine (105 conseils pour les 14 cours + styles généraux pour les 6 machines en attente), chacun avec rôle de la machine et modules du parcours à travailler (aucune fonction nouvelle ; tempos indicatifs). Section « Styles possibles » sur la fiche, styles listés dans le catalogue. Tests `MachineStylesTest` (modules cités existants).
 - v2.15.0 : défis refaits (4 par machine, un par style) pour les 12 cours récents. Les validations des anciens défis `<leçon>-defi` (v2.13–2.14) ne sont pas reprises.
 - v2.16.0 : `MusicStyle` étendu à 17 styles (hardtek, tribe, acidcore, mentalcore, tribecore, techno, acid techno, industriel, house, électro, breakbeat, drum & bass, hip-hop/lo-fi, trance, ambient, expérimental, free party ; `citedIn`, `fromName`). `DerivedExtras.complete` ajoute aux 14 machines avec cours (Electribe et Circuit Tracks compris) un défi pour chaque style de `MachineStyles` + les 4 styles de base non encore couverts. Filtres de l'écran Défis limités aux styles présents.
+- v2.17.0 : défis détaillés par machine — titre « <style> sur <machine> », chaque partie liste les commandes de la leçon (manuel + page), ses réglages, l'exercice et l'indication de style, puis le conseil `MachineStyles` du style ; affichage en retrait dans l'écran Défis. Toujours dérivé du contenu vérifié.
 - Manuels manquants (6) : MPC One+, 0-Coast, SEQTRAK, Tracker+, Pyramid MK3 (manuel officiel), T-1.
 
 ## Prochaine tâche
