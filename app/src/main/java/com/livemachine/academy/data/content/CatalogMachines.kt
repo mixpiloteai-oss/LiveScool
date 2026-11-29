@@ -65,7 +65,7 @@ object CatalogMachines {
         sourcesLabel = DigitaktIIContent.sourcesLabel,
         modules = DigitaktIIContent.modules,
         sections = DigitaktIIContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le manuel officiel (v2.4.0). */
     val octatrackMkII = pending(
         "elektron-octatrack-mkii", "ot2-", "Elektron", "Octatrack MKII", SAMPLER, "Sampler de performance",
@@ -79,7 +79,7 @@ object CatalogMachines {
         sourcesLabel = OctatrackMkIIContent.sourcesLabel,
         modules = OctatrackMkIIContent.modules,
         sections = OctatrackMkIIContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     val mpcOnePlus = pending(
         "akai-mpc-one-plus", "mpc1p-", "Akai Professional", "MPC One+", SAMPLER, "Station MPC autonome",
         "Station de production MPC autonome : pads, échantillonnage, découpe et séquençage.",
@@ -101,7 +101,7 @@ object CatalogMachines {
         sourcesLabel = SP404MkIIContent.sourcesLabel,
         modules = SP404MkIIContent.modules,
         sections = SP404MkIIContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le mode d'emploi officiel (v2.9.0). */
     val tr8s = pending(
         "roland-tr-8s", "tr8s-", "Roland", "TR-8S", DRUM_MACHINE, "Boîte à rythmes",
@@ -115,7 +115,7 @@ object CatalogMachines {
         sourcesLabel = TR8SContent.sourcesLabel,
         modules = TR8SContent.modules,
         sections = TR8SContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le manuel officiel (v2.2.0). */
     val drumBruteImpact = pending(
         "arturia-drumbrute-impact", "dbi-", "Arturia", "DrumBrute Impact", DRUM_MACHINE, "Boîte à rythmes analogique",
@@ -129,7 +129,7 @@ object CatalogMachines {
         sourcesLabel = DrumBruteImpactContent.sourcesLabel,
         modules = DrumBruteImpactContent.modules,
         sections = DrumBruteImpactContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le manuel officiel (v2.5.0). */
     val dfam = pending(
         "moog-dfam", "dfam-", "Moog", "DFAM", DRUM_MACHINE, "Percussion semi-modulaire",
@@ -143,7 +143,7 @@ object CatalogMachines {
         sourcesLabel = DFAMContent.sourcesLabel,
         modules = DFAMContent.modules,
         sections = DFAMContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le Quick Start Guide officiel (v2.10.0). */
     val td3 = pending(
         "behringer-td-3", "td3-", "Behringer", "TD-3", SYNTH, "Synthé basse acid",
@@ -157,7 +157,7 @@ object CatalogMachines {
         sourcesLabel = TD3Content.sourcesLabel,
         modules = TD3Content.modules,
         sections = TD3Content.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le manuel officiel (v2.3.0). */
     val miniBrute2S = pending(
         "arturia-minibrute-2s", "mb2s-", "Arturia", "MiniBrute 2S", SYNTH, "Synthé analogique semi-modulaire",
@@ -171,7 +171,7 @@ object CatalogMachines {
         sourcesLabel = MiniBrute2SContent.sourcesLabel,
         modules = MiniBrute2SContent.modules,
         sections = MiniBrute2SContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le manuel officiel (v2.11.0). */
     val hydrasynthDesktop = pending(
         "asm-hydrasynth-desktop", "hyd-", "ASM", "Hydrasynth Desktop", SYNTH, "Synthé numérique à tables d'ondes",
@@ -185,7 +185,7 @@ object CatalogMachines {
         sourcesLabel = HydrasynthContent.sourcesLabel,
         modules = HydrasynthContent.modules,
         sections = HydrasynthContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     /** Cours rédigé d'après le guide officiel (v2.6.0). */
     val take5 = pending(
         "sequential-take-5", "tk5-", "Sequential", "Take 5", SYNTH, "Synthé analogique polyphonique",
@@ -199,7 +199,7 @@ object CatalogMachines {
         sourcesLabel = Take5Content.sourcesLabel,
         modules = Take5Content.modules,
         sections = Take5Content.sections,
-    )
+    ).let(DerivedExtras::complete)
     val zeroCoast = pending(
         "makenoise-0-coast", "0c-", "Make Noise", "0-Coast", SYNTH, "Synthé « west coast »",
         "Synthétiseur monophonique semi-modulaire inspiré de la synthèse « west coast ».",
@@ -221,7 +221,7 @@ object CatalogMachines {
         sourcesLabel = DelugeContent.sourcesLabel,
         modules = DelugeContent.modules,
         sections = DelugeContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     val trackerPlus = pending(
         "polyend-tracker-plus", "trk-", "Polyend", "Tracker+", HYBRID, "Tracker hybride",
         "Séquenceur tracker portable avec sampler et moteurs de synthèse.",
@@ -243,7 +243,7 @@ object CatalogMachines {
         sourcesLabel = OP1FieldContent.sourcesLabel,
         modules = OP1FieldContent.modules,
         sections = OP1FieldContent.sections,
-    )
+    ).let(DerivedExtras::complete)
     val seqtrak = pending(
         "yamaha-seqtrak", "sqt-", "Yamaha", "SEQTRAK", GROOVEBOX, "Groovebox portable",
         "Groovebox portable : batterie, synthés, sampler et séquenceur dans un seul appareil.",

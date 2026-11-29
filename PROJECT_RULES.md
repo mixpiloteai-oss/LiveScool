@@ -107,10 +107,11 @@ Kotlin 2.1.20, Compose + Material 3 (sombre, magenta), MVVM + StateFlow, Navigat
 - v2.11.0 cours ASM Hydrasynth Desktop (7 modules × 3 leçons `VERIFIED`, 4 q./leçon, fiche 4 sections). Tests `HydrasynthContentTest`.
 - v2.12.0 cours Teenage Engineering OP-1 field (5 modules × 3 leçons `VERIFIED`, 4 q./leçon, fiche 4 sections). Tests `OP1FieldContentTest`.
 - Tous les manuels reçus ont leur cours (14 machines).
+- v2.13.0 `DerivedExtras` : pour les 12 cours récents, commandes photo = commandes de la fiche (avec `ManualRef`), défis par style = exercices de leçon dont l'indication de style nomme hardtek/tribe/acid/mental (2 max par style, ids `<leçon>-defi`). Rien de nouveau inventé. Tests `DerivedExtrasTest`. Script émulateur `scripts/screenshots.sh courses` (12 machines : catalogue, fiche, module 1, leçon 1, quiz, plantages logcat).
 - Manuels manquants (6) : MPC One+, 0-Coast, SEQTRAK, Tracker+, Pyramid MK3 (manuel officiel), T-1.
 
 ## Prochaine tâche
-Attendre les manuels manquants (cours même format que la Digitakt II). En attendant : commandes photo / défis Digitakt II, retours Circuit Tracks, Electribe 7.1/7.2, texte Photo (« Write »).
+Attendre les manuels manquants (cours même format que la Digitakt II). En attendant : ateliers guidés pour les cours récents, retours Circuit Tracks, Electribe 7.1/7.2, texte Photo (« Write »).
 
 ## Règles de travail
 - Aucune fonction inventée : toute info machine cite sa `ManualRef` ; `VERIFIED` seulement si vérifié.
