@@ -123,6 +123,53 @@ scroll_to() {
   echo "ÉLÉMENT INTROUVABLE APRÈS DÉFILEMENT : $1"; adb exec-out screencap -p > "$OUT/echec-$(date +%H%M%S).png"; { echo "$(date +%T) introuvable"; grep -o 'text="[^"]*"' /tmp/ui.xml | head -15; } >> "$OUT/diagnostic.txt"; FAILED=1; return 1
 }
 
+# --- Test des cours de toutes les machines : catalogue, fiche, module 1, leçon 1, quiz ---
+# Les plantages sont lus dans le tampon « crash » de logcat après chaque machine.
+check_crash() {
+  local c; c=$(adb logcat -d -b crash)
+  if [ -n "$c" ]; then echo "PLANTAGE : $1"; { echo "== plantage : $1"; echo "$c" | tail -40; } >> "$OUT/diagnostic.txt"; FAILED=1; adb logcat -b crash -c; fi
+}
+test_course() {
+  local name="$1" slug="$2" module="$3" lesson="$4"
+  restart
+  tap_text "Changer de machine" && scroll_to_and_tap "$name" || return 1
+  shot "m-$slug-1-accueil"
+  tap_tab "Machine" && shot "m-$slug-2-fiche"
+  swipe_up; shot "m-$slug-3-fiche-suite"
+  restart
+  tap_tab "Parcours" && shot "m-$slug-4-parcours"
+  tap_text "$module" && shot "m-$slug-5-module"
+  tap_text "$lesson" && shot "m-$slug-6-lecon"
+  scroll_to_and_tap "Lancer le quiz" && shot "m-$slug-7-quiz"
+  check_crash "$name"
+}
+run_courses() {
+  adb logcat -b crash -c
+  test_course "Digitakt II" digitakt "Prise en main" "La façade et les connexions"
+  test_course "DrumBrute Impact" drumbrute "Prise en main" "Façade, sorties et alimentation"
+  test_course "MiniBrute 2S" minibrute "Prise en main" "Brancher, préchauffer, accorder"
+  test_course "Octatrack MKII" octatrack "Prise en main" "Façade, prises et carte Compact Flash"
+  test_course "DFAM" dfam "Prise en main" "Brancher et laisser chauffer"
+  test_course "Take 5" take5 "Prise en main" "Brancher, allumer, calibrer"
+  test_course "Deluge" deluge "Prise en main" "Alimentation, carte SD et sorties"
+  test_course "SP-404MKII" sp404 "Prise en main" "Brancher, alimenter, allumer"
+  test_course "TR-8S" tr8s "Prise en main" "Brancher et allumer"
+  test_course "TD-3" td3 "Prise en main" "Brancher, allumer, laisser chauffer"
+  test_course "Hydrasynth Desktop" hydrasynth "Prise en main" "Brancher l'Hydrasynth"
+  test_course "OP-1 field" op1field "Prise en main" "Façade, charge et mise en marche"
+  restart
+  tap_text "Changer de machine" && scroll_to_and_tap "MPC One+" && shot m-zz-machine-en-attente
+  tap_tab "Machine" && shot m-zz-fiche-en-attente
+  restart
+  tap_text "Changer de machine" && tap_text "Electribe Sampler 2"
+  check_crash "retour Electribe"
+}
+if [ "${1:-}" = "courses" ]; then
+  run_courses
+  ls -1 "$OUT"
+  exit $FAILED
+fi
+
 # --- Diagnostic rapide : contenu complet de l'écran Parcours ---
 if [ "${1:-}" = "smoke" ]; then
   restart
@@ -225,7 +272,7 @@ tap_tab "Progrès" && tap_text "Paramètres" && scroll_to_and_tap "Gratuit ou Pr
 restart
 tap_tab "Progrès" && tap_text "Paramètres" && scroll_to_and_tap "Confidentialité et mes données" && shot 34-confidentialite
 restart
-tap_text "Changer de machine" && scroll_to_and_tap "TR-8S" && shot 36-accueil-machine-en-attente
+tap_text "Changer de machine" && scroll_to_and_tap "MPC One+" && shot 36-accueil-machine-en-attente
 tap_tab "Machine" && shot 37-fiche-machine-en-attente
 restart
 tap_text "Changer de machine" && tap_text "Electribe Sampler 2" && shot 26-retour-electribe
