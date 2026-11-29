@@ -28,6 +28,8 @@ export function createForum({ store, salt = 'lma-forum', now = () => Date.now(),
 
   return {
     storeName: store.name,
+    /** Empreinte stockée pour un auteur (« acct:<id> » pour un compte, sinon l'identifiant d'installation). */
+    hashOf: hash,
 
     async list(installId, machineId, style = null) {
       if (!MACHINE_ID.test(machineId ?? '')) return fail(400, 'invalid_request', 'Machine inconnue.');

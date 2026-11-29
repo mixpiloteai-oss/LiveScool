@@ -2,12 +2,12 @@ import { timingSafeEqual } from 'node:crypto';
 
 const BODY_MAX = 16 * 1024;
 
-async function readJson(req) {
+export async function readJson(req, max = BODY_MAX) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > BODY_MAX) return { ok: false, status: 413 };
+    if (size > max) return { ok: false, status: 413 };
     chunks.push(chunk);
   }
   try {
@@ -34,7 +34,9 @@ const sameKey = (a, b) => {
  * - POST /admin/moderate                 { kind, id, action: delete|restore } (en-tête X-LMA-Admin)
  * Retourne false si le chemin n'est pas une route du forum.
  */
-export async function handleForum({ req, path, url, installId, validInstall, forum, adminKey, limiter, ip, send, error, log }) {
+export async function handleForum({
+  req, path, url, installId, validInstall, forum, adminKey, limiter, ip, send, error, log, account = null, accountsEnabled = false,
+}) {
   if (!path.startsWith('/v1/forum/')) return false;
   if (!forum) { error(503, 'forum_disabled', 'Forum non configuré sur ce serveur.'); return true; }
   const sub = path.slice('/v1/forum'.length);
@@ -50,18 +52,23 @@ export async function handleForum({ req, path, url, installId, validInstall, for
     return b.value;
   };
   const topicMatch = /^\/topics\/([0-9a-f-]{36})(\/replies)?$/.exec(sub);
+  // Avec les comptes : écrire et signaler exigent d'être connecté ; le pseudo est celui du compte (unique).
+  const who = account ? `acct:${account.id}` : installId;
+  const writing = req.method === 'POST' && !isAdmin;
+  if (writing && accountsEnabled && !account) { error(401, 'login_required', 'Connecte-toi à ton compte pour écrire sur le forum.'); return true; }
+  const withAuthor = (b) => (account ? { ...b, author: account.pseudo } : b);
 
   try {
     if (req.method === 'GET' && sub === '/topics') {
-      reply(await forum.list(installId, url.searchParams.get('machineId'), url.searchParams.get('style') || null));
+      reply(await forum.list(who, url.searchParams.get('machineId'), url.searchParams.get('style') || null));
     } else if (req.method === 'POST' && sub === '/topics') {
-      const b = await body(); if (b) reply(await forum.createTopic(installId, b));
+      const b = await body(); if (b) reply(await forum.createTopic(who, withAuthor(b)));
     } else if (req.method === 'GET' && topicMatch && !topicMatch[2]) {
-      reply(await forum.get(installId, topicMatch[1]));
+      reply(await forum.get(who, topicMatch[1]));
     } else if (req.method === 'POST' && topicMatch && topicMatch[2]) {
-      const b = await body(); if (b) reply(await forum.reply(installId, topicMatch[1], b));
+      const b = await body(); if (b) reply(await forum.reply(who, topicMatch[1], withAuthor(b)));
     } else if (req.method === 'POST' && sub === '/report') {
-      const b = await body(); if (b) reply(await forum.report(installId, b.kind, String(b.id ?? '')));
+      const b = await body(); if (b) reply(await forum.report(who, b.kind, String(b.id ?? '')));
     } else if (req.method === 'GET' && sub === '/admin/hidden') {
       reply(await forum.hiddenItems());
     } else if (req.method === 'POST' && sub === '/admin/moderate') {

@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.livemachine.academy.data.account.AccountRepository
+import com.livemachine.academy.data.account.AccountState
 import com.livemachine.academy.data.content.MachineStyles
 import com.livemachine.academy.data.forum.ForumPrefs
 import com.livemachine.academy.data.forum.ForumPrefsRepository
@@ -25,7 +27,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -59,8 +60,14 @@ class ForumViewModel(
     settingsRepository: SettingsRepository,
     private val forum: ForumService,
     private val prefsRepository: ForumPrefsRepository,
+    accounts: AccountRepository,
 ) : ViewModel() {
     val available = forum.available
+
+    /** Pseudo du compte connecté (unique), ou null : il faut un compte pour écrire. */
+    val pseudo: StateFlow<String?> = accounts.state
+        .map { (it as? AccountState.SignedIn)?.displayName }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val machine: StateFlow<MachineProfile> = settingsRepository.settings
         .map { course.machine(it.selectedMachineId) }
@@ -103,19 +110,18 @@ class ForumViewModel(
     fun onBody(v: String) = _state.update { it.copy(draftBody = v.take(ForumRules.BODY_MAX), formError = null) }
     fun onDraftStyle(v: String?) = _state.update { it.copy(draftStyle = v) }
 
-    fun setPseudo(p: String) = viewModelScope.launch { prefsRepository.setPseudo(p.take(ForumRules.PSEUDO_MAX)) }
-    fun acceptRules() = viewModelScope.launch { prefsRepository.acceptRules() }
+    fun acceptRules() { viewModelScope.launch { prefsRepository.acceptRules() } }
 
     /** Publie le sujet ; [onCreated] reçoit son id pour l'ouvrir. */
     fun post(onCreated: (String) -> Unit) {
         val s = _state.value
         if (s.posting) return
-        val pseudo = prefs.value.pseudo
-        val error = ForumRules.pseudoError(pseudo) ?: ForumRules.titleError(s.draftTitle) ?: ForumRules.bodyError(s.draftBody)
+        val name = this.pseudo.value ?: run { _state.update { it.copy(formError = "Connecte-toi pour publier.") }; return }
+        val error = ForumRules.titleError(s.draftTitle) ?: ForumRules.bodyError(s.draftBody)
         if (error != null) { _state.update { it.copy(formError = error) }; return }
         _state.update { it.copy(posting = true, formError = null) }
         viewModelScope.launch {
-            val request = NewTopicRequest(machine.value.id, s.draftStyle, s.draftTitle.trim(), s.draftBody.trim(), pseudo.trim())
+            val request = NewTopicRequest(machine.value.id, s.draftStyle, s.draftTitle.trim(), s.draftBody.trim(), name)
             when (val r = forum.createTopic(request)) {
                 is AppResult.Success -> {
                     _state.update { it.copy(posting = false, composing = false, draftTitle = "", draftBody = "", draftStyle = null) }
@@ -128,7 +134,7 @@ class ForumViewModel(
     }
 
     companion object {
-        val Factory = appViewModelFactory { c, _ -> ForumViewModel(c.courseRepository, c.settingsRepository, c.forumService, c.forumPrefsRepository) }
+        val Factory = appViewModelFactory { c, _ -> ForumViewModel(c.courseRepository, c.settingsRepository, c.forumService, c.forumPrefsRepository, c.accountRepository) }
     }
 }
 
@@ -147,7 +153,11 @@ class ForumTopicViewModel(
     savedStateHandle: SavedStateHandle,
     private val forum: ForumService,
     private val prefsRepository: ForumPrefsRepository,
+    accounts: AccountRepository,
 ) : ViewModel() {
+    val pseudo: StateFlow<String?> = accounts.state
+        .map { (it as? AccountState.SignedIn)?.displayName }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val topicId = savedStateHandle.toRoute<ForumTopicRoute>().topicId
     val prefs: StateFlow<ForumPrefs> = prefsRepository.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, ForumPrefs())
     private val _state = MutableStateFlow(ForumThreadState())
@@ -166,18 +176,17 @@ class ForumTopicViewModel(
     }
 
     fun onDraft(v: String) = _state.update { it.copy(draft = v.take(ForumRules.BODY_MAX), formError = null) }
-    fun setPseudo(p: String) = viewModelScope.launch { prefsRepository.setPseudo(p.take(ForumRules.PSEUDO_MAX)) }
-    fun acceptRules() = viewModelScope.launch { prefsRepository.acceptRules() }
+    fun acceptRules() { viewModelScope.launch { prefsRepository.acceptRules() } }
 
     fun send() {
         val s = _state.value
         if (s.sending) return
         viewModelScope.launch {
-            val pseudo = prefsRepository.prefs.first().pseudo
-            val error = ForumRules.pseudoError(pseudo) ?: ForumRules.bodyError(s.draft)
+            val name = this@ForumTopicViewModel.pseudo.value ?: run { _state.update { it.copy(formError = "Connecte-toi pour répondre.") }; return@launch }
+            val error = ForumRules.bodyError(s.draft)
             if (error != null) { _state.update { it.copy(formError = error) }; return@launch }
             _state.update { it.copy(sending = true, formError = null) }
-            when (val r = forum.reply(topicId, NewReplyRequest(s.draft.trim(), pseudo.trim()))) {
+            when (val r = forum.reply(topicId, NewReplyRequest(s.draft.trim(), name))) {
                 is AppResult.Success -> _state.update { it.copy(sending = false, draft = "", replies = it.replies + r.value) }
                 is AppResult.Failure -> _state.update { it.copy(sending = false, formError = forumMessage(r.error)) }
             }
@@ -200,6 +209,6 @@ class ForumTopicViewModel(
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
     companion object {
-        val Factory = appViewModelFactory { c, handle -> ForumTopicViewModel(handle, c.forumService, c.forumPrefsRepository) }
+        val Factory = appViewModelFactory { c, handle -> ForumTopicViewModel(handle, c.forumService, c.forumPrefsRepository, c.accountRepository) }
     }
 }

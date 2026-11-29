@@ -47,7 +47,7 @@ export function rejectReason(text) {
 
 const clean = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\n{3,}/g, '\n\n').trim() : '');
 
-function checkAuthor(raw) {
+export function checkAuthor(raw) {
   const author = clean(raw).replace(/\s+/g, ' ');
   if (author.length < FORUM_LIMITS.authorMin || author.length > FORUM_LIMITS.authorMax || !AUTHOR.test(author)) {
     return { ok: false, message: `Pseudo de ${FORUM_LIMITS.authorMin} à ${FORUM_LIMITS.authorMax} caractères (lettres, chiffres, espace, _ . ' -).` };

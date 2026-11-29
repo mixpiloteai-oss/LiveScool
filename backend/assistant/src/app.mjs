@@ -5,6 +5,7 @@ import { AUDIO_LIMITS, analyzeAudio, summarize } from './audio/analyze.mjs';
 import { GOALS, STYLES, buildAudioConversation } from './audio/advice.mjs';
 import { INSTALL_ID } from './commerce/entitlements.mjs';
 import { handleForum } from './forum/routes.mjs';
+import { bearer, handleAccount } from './account/routes.mjs';
 
 export const AUDIO_BODY_MAX_BYTES = 6 * 1024 * 1024;
 
@@ -48,6 +49,7 @@ export function createDailyBudget({ aiRequests = Infinity, audioAnalyses = Infin
  * - POST /v1/billing/verify : vérification d'un achat Google Play ;
  * - POST /v1/billing/rtdn?secret=… : notifications Google Play (Pub/Sub push) ;
  * - /v1/forum/… : forum communautaire (voir forum/routes.mjs) ;
+ * - /v1/account/…, /v1/sync/progress : comptes et copie de la progression (voir account/routes.mjs) ;
  * - GET /health.
  * Avec `commerce`, chaque appel IA exige l'en-tête X-LMA-Install et consomme le quota du plan vérifié côté serveur.
  * Aucun contenu (texte ou audio) n'est journalisé ni écrit sur disque : l'audio n'existe qu'en mémoire
@@ -63,6 +65,8 @@ export function createHandler({
   forum = null,
   forumAdminKey = null,
   forumRateLimiter = createRateLimiter({ max: 120 }),
+  accounts = null,
+  accountRateLimiter = createRateLimiter({ max: 60 }),
   log = console,
 }) {
   return async (req, res) => {
@@ -78,11 +82,20 @@ export function createHandler({
     const validInstall = INSTALL_ID.test(installId);
 
     if (req.method === 'GET' && path === '/health') {
-      return send(200, { ok: true, provider: provider.name, configured: provider.configured !== false, forum: forum?.storeName ?? 'off' });
+      return send(200, {
+        ok: true, provider: provider.name, configured: provider.configured !== false, forum: forum?.storeName ?? 'off', accounts: accounts ? 'on' : 'off',
+      });
     }
     const clientIp = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
+    const social = path.startsWith('/v1/forum/') || path.startsWith('/v1/account/') || path === '/v1/sync/progress';
+    let account = null;
+    if (social && accounts && bearer(req)) {
+      try { account = await accounts.authenticate(bearer(req)); } catch (e) { log.warn?.(`auth: ${e.message}`); }
+    }
+    if (await handleAccount({ req, path, url, accounts, account, forum, limiter: accountRateLimiter, ip: clientIp, send, error, log })) return;
     if (await handleForum({
       req, path, url, installId, validInstall, forum, adminKey: forumAdminKey, limiter: forumRateLimiter, ip: clientIp, send, error, log,
+      account, accountsEnabled: !!accounts,
     })) return;
     if (req.method === 'GET' && path === '/v1/entitlement') {
       if (!commerce) return error(503, 'commerce_disabled', 'Offres non configurées sur ce serveur.');

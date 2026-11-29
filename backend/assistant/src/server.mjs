@@ -6,7 +6,10 @@ import { createStore } from './commerce/store.mjs';
 import { createCommerce, loadSigningKey } from './commerce/entitlements.mjs';
 import { createFakePlayClient, createGooglePlayClient } from './commerce/googlePlay.mjs';
 import { createForum } from './forum/forum.mjs';
-import { createFirestoreForumStore, createMemoryForumStore, metadataProjectId, metadataTokenSource } from './forum/store.mjs';
+import { metadataProjectId, metadataTokenSource } from './forum/store.mjs';
+import { createFirestoreDb, createMemoryDb, forumStoreOn } from './db.mjs';
+import { createAccounts } from './account/accounts.mjs';
+import { createBrevoMailer } from './account/mailer.mjs';
 
 // Variables (toutes côté serveur, jamais dans l'app) :
 //   ANTHROPIC_API_KEY, ASSISTANT_PROVIDER, ASSISTANT_MODEL, ASSISTANT_EFFORT, PORT
@@ -17,6 +20,8 @@ import { createFirestoreForumStore, createMemoryForumStore, metadataProjectId, m
 //   PLAY_PACKAGE_NAME, GOOGLE_SERVICE_ACCOUNT_JSON (compte de service Play Console), RTDN_SECRET
 //   FORUM_STORE = firestore | memory | off (défaut memory) ; FORUM_PROJECT_ID (sinon projet Cloud Run),
 //   FORUM_DATABASE (défaut « (default) »), FORUM_ADMIN_KEY (modération), FORUM_SALT (empreinte des appareils)
+//   Comptes (même base que le forum) : ACCOUNTS=off pour les couper ; BREVO_API_KEY + MAIL_FROM (+ MAIL_FROM_NAME)
+//   pour les e-mails « mot de passe oublié »
 const env = process.env;
 const provider = await createProvider(env.ASSISTANT_PROVIDER || 'anthropic', env);
 if (provider.configured === false) {
@@ -44,19 +49,29 @@ if (env.LMA_ENTITLEMENT_PRIVATE_KEY) {
 }
 
 let forum = null;
+let accounts = null;
 const forumMode = env.FORUM_STORE || 'memory';
+let db = null;
 if (forumMode === 'firestore') {
   const projectId = env.FORUM_PROJECT_ID || env.GOOGLE_CLOUD_PROJECT || await metadataProjectId();
-  forum = createForum({
-    store: createFirestoreForumStore({ projectId, database: env.FORUM_DATABASE || '(default)', token: metadataTokenSource() }),
-    salt: env.FORUM_SALT || 'lma-forum',
-  });
+  db = createFirestoreDb({ projectId, database: env.FORUM_DATABASE || '(default)', token: metadataTokenSource() });
 } else if (forumMode === 'memory') {
-  console.warn('Forum en mémoire : messages perdus au redémarrage (FORUM_STORE=firestore en production).');
-  forum = createForum({ store: createMemoryForumStore(), salt: env.FORUM_SALT || 'lma-forum' });
+  console.warn('Forum et comptes en mémoire : tout est perdu au redémarrage (FORUM_STORE=firestore en production).');
+  db = createMemoryDb();
+}
+if (db) {
+  const forumStore = forumStoreOn(db);
+  forum = createForum({ store: forumStore, salt: env.FORUM_SALT || 'lma-forum' });
+  if (env.ACCOUNTS !== 'off') {
+    const mailer = env.BREVO_API_KEY && env.MAIL_FROM
+      ? createBrevoMailer({ apiKey: env.BREVO_API_KEY, from: env.MAIL_FROM, fromName: env.MAIL_FROM_NAME || 'Live Machine Academy' })
+      : null;
+    if (!mailer) console.warn('BREVO_API_KEY/MAIL_FROM absents : « mot de passe oublié » indisponible.');
+    accounts = createAccounts({ db, mailer, forumStore });
+  }
 }
 
 const port = Number(env.PORT || 8080);
-createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null })).listen(port, () => {
-  console.log(`Live Machine Academy : port ${port}, IA ${provider.name}, offres ${commerce ? 'actives' : 'désactivées'}, forum ${forum?.storeName ?? 'off'}`);
+createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null, accounts })).listen(port, () => {
+  console.log(`Live Machine Academy : port ${port}, IA ${provider.name}, offres ${commerce ? 'actives' : 'désactivées'}, forum ${forum?.storeName ?? 'off'}, comptes ${accounts ? 'actifs' : 'off'}`);
 });

@@ -16,6 +16,8 @@ import java.net.URLEncoder
 class HttpForumClient(
     private val baseUrl: String,
     private val installId: suspend () -> String?,
+    /** Jeton de session du compte : obligatoire côté serveur pour écrire et signaler. */
+    private val sessionToken: suspend () -> String? = { null },
     private val connectTimeoutMs: Int = 15_000,
     private val readTimeoutMs: Int = 30_000,
 ) : ForumService {
@@ -66,6 +68,7 @@ class HttpForumClient(
                 connection.readTimeout = readTimeoutMs
                 connection.setRequestProperty("Accept", "application/json")
                 connection.setRequestProperty("X-LMA-Install", id)
+                sessionToken()?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
                 if (body != null) {
                     connection.doOutput = true
                     connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")

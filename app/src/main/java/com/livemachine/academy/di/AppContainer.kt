@@ -8,6 +8,10 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.livemachine.academy.BuildConfig
 import com.livemachine.academy.data.account.AccountRepository
+import com.livemachine.academy.data.account.RemoteAccountRepository
+import com.livemachine.academy.data.net.ApiHttp
+import com.livemachine.academy.data.sync.ProgressSyncManager
+import com.livemachine.academy.data.sync.RemoteProgressSync
 import com.livemachine.academy.data.assistant.AssistantHistoryRepository
 import com.livemachine.academy.data.assistant.HttpAssistantClient
 import com.livemachine.academy.data.audio.AudioDecoder
@@ -45,6 +49,7 @@ private val Context.settingsStore: DataStore<Preferences> by preferencesDataStor
 private val Context.assistantStore: DataStore<Preferences> by preferencesDataStore(name = "assistant_history")
 private val Context.entitlementStore: DataStore<Preferences> by preferencesDataStore(name = "entitlement")
 private val Context.photoStore: DataStore<Preferences> by preferencesDataStore(name = "machine_photo")
+private val Context.accountStore: DataStore<Preferences> by preferencesDataStore(name = "account")
 
 /** Injection de dépendances manuelle : suffisante pour une app de cette taille. */
 class AppContainer(context: Context) {
@@ -84,8 +89,14 @@ class AppContainer(context: Context) {
     /** Offre appliquée (modules et défis Premium) seulement quand les paiements sont activés dans ce build. */
     val commerceEnforced: Boolean = BuildConfig.BILLING_ENABLED && entitlementRepository is RemoteEntitlementRepository
     val billingManager = BillingManager(appContext, entitlementRepository, installIdRepository, enabled = commerceEnforced)
-    val accountRepository: AccountRepository = GuestAccountRepository()
-    val progressSync: ProgressSync = LocalOnlyProgressSync()
+    private val api = ApiHttp(BuildConfig.ASSISTANT_URL)
+
+    /** Compte (e-mail + mot de passe) : forum et copie de la progression. Les cours restent hors ligne sans compte. */
+    val accountRepository: AccountRepository =
+        if (assistantConfigured) RemoteAccountRepository(appContext.accountStore, api) else GuestAccountRepository()
+    val progressSync: ProgressSync =
+        if (assistantConfigured) RemoteProgressSync(api, accountRepository) else LocalOnlyProgressSync()
+    val progressSyncManager = ProgressSyncManager(progressSync, progressRepository, MachineCatalog.all.map { it.id })
     val audioAnalyzer: AudioAnalyzer =
         if (assistantConfigured) HttpAudioAnalysisClient(BuildConfig.ASSISTANT_URL, installId = installId) else UnavailableAudioAnalyzer()
     val audioDecoder = AudioDecoder(appContext)
@@ -97,6 +108,11 @@ class AppContainer(context: Context) {
         tempAudioStore.clear()
         // Droits rafraîchis au démarrage (sans réseau : le dernier jeton signé reste valable jusqu'à son expiration).
         scope.launch { entitlementRepository.refresh() }
+        // Compte : session revérifiée puis progression synchronisée au démarrage (sans réseau : rien ne change).
+        scope.launch {
+            accountRepository.refresh()
+            if (accountRepository.token() != null) progressSyncManager.syncAll()
+        }
     }
     val musicAssistant: MusicAssistant =
         if (assistantConfigured) HttpAssistantClient(BuildConfig.ASSISTANT_URL, installId = installId) else UnavailableMusicAssistant()
@@ -106,6 +122,6 @@ class AppContainer(context: Context) {
 
     /** Forum communautaire : même serveur que l'assistant ; sans adresse, indisponible. */
     val forumService: ForumService =
-        if (assistantConfigured) HttpForumClient(BuildConfig.ASSISTANT_URL, installId = installId) else UnavailableForum()
+        if (assistantConfigured) HttpForumClient(BuildConfig.ASSISTANT_URL, installId = installId, sessionToken = { accountRepository.token() }) else UnavailableForum()
     val forumPrefsRepository = ForumPrefsRepository(appContext.settingsStore)
 }

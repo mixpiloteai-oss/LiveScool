@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.livemachine.academy.data.forum.ForumPrefs
 import com.livemachine.academy.domain.forum.ForumRules
 import com.livemachine.academy.ui.components.AppTopBar
 import com.livemachine.academy.ui.components.EmptyState
@@ -57,11 +55,13 @@ private const val REPLY = "reply"
 fun ForumScreen(
     onBack: () -> Unit,
     onOpenTopic: (String) -> Unit,
+    onOpenAccount: () -> Unit = {},
     viewModel: ForumViewModel = viewModel(factory = ForumViewModel.Factory),
 ) {
     val machine by viewModel.machine.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
+    val pseudo by viewModel.pseudo.collectAsStateWithLifecycle()
     val now = remember(state.topics) { System.currentTimeMillis() }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -91,11 +91,13 @@ fun ForumScreen(
                 }
             }
             item {
-                if (!prefs.rulesAccepted || ForumRules.pseudoError(prefs.pseudo) != null) {
-                    CharterCard(prefs, viewModel::setPseudo, viewModel::acceptRules)
+                if (pseudo == null) {
+                    LoginCard(onOpenAccount)
+                } else if (!prefs.rulesAccepted) {
+                    CharterCard(viewModel::acceptRules)
                 } else if (state.composing) {
                     SectionCard {
-                        Eyebrow("Nouveau sujet · ${prefs.pseudo}")
+                        Eyebrow("Nouveau sujet · $pseudo")
                         Spacer(Modifier.height(8.dp))
                         OutlinedTextField(
                             value = state.draftTitle, onValueChange = viewModel::onTitle, label = { Text("Titre") },
@@ -167,10 +169,12 @@ fun ForumScreen(
 @Composable
 fun ForumTopicScreen(
     onBack: () -> Unit,
+    onOpenAccount: () -> Unit = {},
     viewModel: ForumTopicViewModel = viewModel(factory = ForumTopicViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
+    val pseudo by viewModel.pseudo.collectAsStateWithLifecycle()
     val now = remember(state.replies, state.topic) { System.currentTimeMillis() }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -233,8 +237,10 @@ fun ForumTopicScreen(
             }
         }
         if (state.topic != null) {
-            if (!prefs.rulesAccepted || ForumRules.pseudoError(prefs.pseudo) != null) {
-                Column(Modifier.padding(12.dp)) { CharterCard(prefs, viewModel::setPseudo, viewModel::acceptRules) }
+            if (pseudo == null) {
+                Column(Modifier.padding(12.dp)) { LoginCard(onOpenAccount) }
+            } else if (!prefs.rulesAccepted) {
+                Column(Modifier.padding(12.dp)) { CharterCard(viewModel::acceptRules) }
             } else {
                 state.formError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp))
@@ -244,7 +250,7 @@ fun ForumTopicScreen(
                         value = state.draft,
                         onValueChange = viewModel::onDraft,
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Répondre en tant que ${prefs.pseudo}…") },
+                        placeholder = { Text("Répondre en tant que $pseudo…") },
                         maxLines = 5,
                         enabled = !state.sending,
                     )
@@ -278,26 +284,30 @@ private fun Meta(author: String, ago: String, mine: Boolean, onReport: () -> Uni
     }
 }
 
-/** Charte + pseudo, demandés une fois avant de publier. */
+/** Il faut un compte (pseudo unique) pour écrire ; la lecture est libre. */
 @Composable
-private fun CharterCard(prefs: ForumPrefs, onPseudo: (String) -> Unit, onAccept: () -> Unit) {
-    var pseudo by rememberSaveable(prefs.pseudo) { mutableStateOf(prefs.pseudo) }
-    val error = ForumRules.pseudoError(pseudo)
+private fun LoginCard(onOpenAccount: () -> Unit) {
+    SectionCard {
+        Text("Connecte-toi pour écrire", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Lire le forum est libre. Pour publier, répondre ou signaler, il faut un compte : ton pseudo est unique et personne ne peut l'utiliser à ta place.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = onOpenAccount) { Text("Se connecter / créer un compte") }
+    }
+}
+
+/** Charte acceptée une fois sur ce téléphone avant de publier. */
+@Composable
+private fun CharterCard(onAccept: () -> Unit) {
     SectionCard {
         Text("Charte du forum", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         ForumRules.CHARTER.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = pseudo,
-            onValueChange = { pseudo = it.take(ForumRules.PSEUDO_MAX) },
-            label = { Text("Ton pseudo public") },
-            singleLine = true,
-            isError = pseudo.isNotEmpty() && error != null,
-            supportingText = { Text(if (pseudo.isNotEmpty() && error != null) error else "Pas ton vrai nom.") },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(onClick = { onPseudo(pseudo); onAccept() }, enabled = error == null) { Text("J'accepte la charte") }
+        Button(onClick = onAccept) { Text("J'accepte la charte") }
     }
 }
 

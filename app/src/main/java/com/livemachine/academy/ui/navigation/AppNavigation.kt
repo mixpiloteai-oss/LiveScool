@@ -35,6 +35,7 @@ import com.livemachine.academy.ui.screens.catalog.CatalogScreen
 import com.livemachine.academy.ui.screens.challenges.ChallengesScreen
 import com.livemachine.academy.ui.screens.exercises.ExercisesScreen
 import com.livemachine.academy.ui.screens.glossary.GlossaryScreen
+import com.livemachine.academy.ui.screens.account.AccountScreen
 import com.livemachine.academy.ui.screens.forum.ForumScreen
 import com.livemachine.academy.ui.screens.forum.ForumTopicScreen
 import com.livemachine.academy.ui.screens.home.HomeScreen
@@ -142,6 +143,7 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
                 onOpenAssistant = { navController.navigate(AssistantRoute()) },
                 onOpenAudio = { navController.navigate(AudioAnalysisRoute) },
                 onOpenForum = { navController.navigate(ForumRoute) },
+                onOpenAccount = { navController.navigate(AccountRoute) },
                 onOpenCatalog = { navController.navigate(CatalogRoute) },
             )
         }
@@ -149,8 +151,11 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
         composable<AssistantRoute> { AssistantScreen(onBack = back, onOpenPremium = { navController.navigate(PremiumRoute) }) }
         composable<AudioAnalysisRoute> { AudioAnalysisScreen(onBack = back, onOpenPremium = { navController.navigate(PremiumRoute) }) }
         composable<PremiumRoute> { PremiumScreen(onBack = back) }
-        composable<ForumRoute> { ForumScreen(onBack = back, onOpenTopic = { navController.navigate(ForumTopicRoute(it)) }) }
-        composable<ForumTopicRoute> { ForumTopicScreen(onBack = back) }
+        composable<ForumRoute> {
+            ForumScreen(onBack = back, onOpenTopic = { navController.navigate(ForumTopicRoute(it)) }, onOpenAccount = { navController.navigate(AccountRoute) })
+        }
+        composable<ForumTopicRoute> { ForumTopicScreen(onBack = back, onOpenAccount = { navController.navigate(AccountRoute) }) }
+        composable<AccountRoute> { AccountScreen(onBack = back, onOpenLegal = { navController.navigate(LegalRoute(it)) }) }
         composable<PathRoute> {
             PathScreen(
                 onOpenModule = openModule,

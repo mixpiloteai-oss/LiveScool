@@ -22,6 +22,10 @@ L'abonnement se renouvelle automatiquement à chaque échéance jusqu'à sa rés
 
 Les réponses et conseils sont générés par une intelligence artificielle à partir des leçons et de mesures automatiques ; ils peuvent contenir des erreurs. Vérifie toujours sur ta machine et dans le manuel officiel. Les idées créatives sont des suggestions. N'envoie pas de contenu dont tu n'as pas les droits.
 
+## Compte
+
+Tu dois avoir au moins 15 ans ou l'accord d'un parent pour créer un compte. Garde ton mot de passe pour toi ; un seul compte par personne ; le pseudo ne doit pas usurper l'identité de quelqu'un ni être injurieux. L'éditeur peut supprimer un compte qui ne respecte pas ces règles ou la charte du forum.
+
 ## Forum communautaire
 
 Tu restes responsable de ce que tu publies. Interdits : insultes, propos haineux ou discriminatoires, harcèlement, contenu illégal ou sexuel, liens, publicité, données personnelles (les tiennes ou celles des autres). Un message signalé par 3 personnes est masqué automatiquement ; l'éditeur peut supprimer tout message ou limiter l'accès au forum sans préavis. Les conseils des membres ne sont pas vérifiés : le cours et le manuel officiel font foi.

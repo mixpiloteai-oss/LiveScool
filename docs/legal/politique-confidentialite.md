@@ -8,7 +8,7 @@ L'éditeur de Live Machine Academy : [À COMPLÉTER : nom ou raison sociale de l
 
 ## Ce qui reste sur ton téléphone
 
-Ta progression (leçons, quiz, exercices, défis), tes réglages, la photo de ta machine et tes repères, l'historique de l'assistant IA, un identifiant d'installation aléatoire, ton pseudo du forum et le dernier jeton de droits Premium. Ces données ne quittent pas le téléphone, sauf la sauvegarde Android de ton compte Google si tu l'as activée (le jeton de droits et les fichiers audio temporaires en sont exclus).
+Ta progression (leçons, quiz, exercices, défis), tes réglages, la photo de ta machine et tes repères, l'historique de l'assistant IA, un identifiant d'installation aléatoire, le jeton de session de ton compte (si tu es connecté) et le dernier jeton de droits Premium. Ces données ne quittent pas le téléphone, sauf la sauvegarde Android de ton compte Google si tu l'as activée (le jeton de droits et les fichiers audio temporaires en sont exclus).
 
 ## Les cours fonctionnent hors ligne
 
@@ -18,9 +18,13 @@ Les leçons, quiz, exercices, défis et le repérage photo n'utilisent pas Inter
 
 Quand tu poses une question, l'app envoie à notre serveur : ta question (500 caractères maximum), tes 6 derniers messages, la machine choisie, la leçon ouverte, de courts extraits des leçons et ton niveau calculé, avec l'identifiant d'installation. Le serveur transmet ce texte au fournisseur d'IA (Anthropic) pour produire la réponse. Le serveur n'enregistre pas le contenu des conversations.
 
+## Compte
+
+Le compte est facultatif pour les cours ; il est nécessaire pour écrire sur le forum et pour retrouver ta progression sur un autre téléphone. Nous conservons : ton adresse e-mail, ton pseudo, une empreinte de ton mot de passe (hachage scrypt : le mot de passe lui-même n'est jamais stocké ni lisible) et la copie de ta progression (leçons, quiz, exercices et défis validés, par machine). L'e-mail ne sert qu'à te connecter et à t'envoyer un code si tu oublies ton mot de passe ; il n'est jamais affiché ni utilisé pour de la publicité. Tu peux supprimer ton compte à tout moment depuis l'app (Mon compte › Supprimer mon compte) : compte, e-mail et progression copiée sont effacés immédiatement, tes messages du forum restent signés « [compte supprimé] ».
+
 ## Forum communautaire
 
-Le forum est public : tes sujets et réponses sont visibles par tous les utilisateurs de l'app, avec ton pseudo (jamais ton nom ni ton compte). Pour publier, l'app envoie à notre serveur le texte, le pseudo, la machine, le style choisi et l'identifiant d'installation. Le serveur ne garde pas cet identifiant en clair : il en conserve seulement une empreinte chiffrée, qui sert à reconnaître tes propres messages, à compter les signalements et à appliquer les limites par jour. Les messages sont stockés dans une base de données Google Cloud (Firestore) dans l'Union européenne. Le texte est filtré automatiquement (insultes, liens, e-mails, téléphones refusés).
+Le forum est public : tes sujets et réponses sont visibles par tous les utilisateurs de l'app, avec ton pseudo (jamais ton nom ni ton compte). Pour publier, il faut être connecté : le message est signé avec le pseudo de ton compte. Le serveur garde, à côté du message, une empreinte de l'identifiant de ton compte (jamais ton e-mail), qui sert à reconnaître tes propres messages, à compter les signalements et à appliquer les limites par jour. Les messages et les comptes sont stockés dans une base de données Google Cloud (Firestore) en Belgique (europe-west1). Le texte est filtré automatiquement (insultes, liens, e-mails, téléphones refusés).
 
 ## Analyse audio et microphone
 
@@ -36,7 +40,7 @@ Comme tout service en ligne, le serveur voit l'adresse IP des requêtes ; elle s
 
 ## Durée de conservation
 
-Compteurs d'utilisation : jusqu'à la fin de la période concernée (jour ou mois), puis remplacés. État d'abonnement : pendant l'abonnement puis 12 mois maximum pour la gestion des litiges. Messages du forum : tant qu'ils restent publiés ; un message supprimé par la modération est vidé de son texte. Aucune donnée audio ni aucun contenu de conversation avec l'assistant n'est conservé par le serveur.
+Compteurs d'utilisation : jusqu'à la fin de la période concernée (jour ou mois), puis remplacés. État d'abonnement : pendant l'abonnement puis 12 mois maximum pour la gestion des litiges. Compte et progression copiée : jusqu'à la suppression du compte ; sessions de connexion : 180 jours ; code de réinitialisation : 15 minutes. Messages du forum : tant qu'ils restent publiés ; un message supprimé par la modération est vidé de son texte. Aucune donnée audio ni aucun contenu de conversation avec l'assistant n'est conservé par le serveur.
 
 ## Tes droits
 
@@ -44,4 +48,4 @@ Tu peux à tout moment effacer l'historique de l'assistant, ta photo et ta progr
 
 ## Sous-traitants
 
-Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données du forum : Google Cloud Firestore. Paiements : Google Play.
+Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes et du forum : Google Cloud Firestore. Envoi des e-mails de réinitialisation : Brevo. Paiements : Google Play.

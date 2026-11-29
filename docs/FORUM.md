@@ -43,3 +43,32 @@ Les messages sont aussi visibles dans la console Firestore (collections `forum_t
 - Masqué au 3e signalement d'appareils différents ; on ne peut pas signaler son propre message.
 - Par appareil et par jour : 5 sujets, 40 réponses, 30 signalements ; 120 requêtes / 10 min / IP.
 - Titre 4–100 caractères, message 2–2000, pseudo 2–24.
+
+# Comptes (v2.19.0)
+
+Même base Firestore que le forum (collections `accounts`, `account_emails`, `account_pseudos`, `account_sessions`,
+`account_resets`, `account_progress`). Rien à créer : actif dès que `FORUM_STORE=firestore` (couper avec `ACCOUNTS=off`).
+
+- Inscription : e-mail + mot de passe (8 caractères, une lettre et un chiffre) + pseudo **unique** (sans tenir compte
+  des majuscules, accents, espaces et ponctuation : « Zoé_B » = « zoe b »). Mot de passe haché scrypt, jamais stocké.
+- Session : jeton aléatoire de 180 jours (seule son empreinte est en base), exclu des sauvegardes Android.
+- Forum : lire est libre ; écrire, répondre et signaler exigent un compte ; le pseudo affiché est celui du compte.
+- Progression : copie par machine, fusionnée (union, meilleur score) à la connexion, au démarrage et sur demande.
+- Suppression du compte dans l'app (mot de passe demandé) : compte, sessions, progression copiée effacés ; messages du forum signés « [compte supprimé] ».
+
+## E-mails « mot de passe oublié » (Brevo, gratuit jusqu'à 300 e-mails/jour)
+1. Créer un compte sur brevo.com, puis **Expéditeurs** › ajouter et vérifier l'adresse d'envoi (ex. ton Gmail).
+2. **SMTP & API** › **Clés API** › créer une clé.
+3. Cloud Shell :
+```bash
+printf '%s' 'LA_CLE_BREVO' | gcloud secrets create BREVO_API_KEY --data-file=-
+gcloud run services update livescool --region=europe-west1 \
+  --update-secrets=BREVO_API_KEY=BREVO_API_KEY:latest \
+  --update-env-vars=MAIL_FROM=adresse.verifiee@exemple.com
+```
+Sans ces réglages, tout marche sauf « Mot de passe oublié » (message « pas encore disponible »).
+
+## Réinitialiser un mot de passe à la main (sans Brevo)
+Console › Firestore › `account_emails` : impossible de lire l'e-mail en clair (empreinte). Demander à l'utilisateur
+de supprimer son compte depuis l'app est impossible sans mot de passe : dans ce cas, supprimer à la main ses documents
+`accounts/<id>`, `account_emails/<empreinte>` et `account_pseudos/<pseudo>` pour qu'il puisse se réinscrire.

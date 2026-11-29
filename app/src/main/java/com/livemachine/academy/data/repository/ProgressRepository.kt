@@ -57,6 +57,22 @@ class ProgressRepository(
         }
     }
 
+    /** Remplace la progression d'une machine par [progress] (utilisé après fusion avec la copie du compte). */
+    suspend fun importProgress(machineId: String, progress: UserProgress) {
+        store(machineId).edit { prefs ->
+            prefs[COMPLETED_LESSONS] = progress.completedLessons
+            prefs[COMPLETED_EXERCISES] = progress.completedExercises
+            prefs[WRONG_QUESTIONS] = progress.wrongQuestions
+            prefs[COMPLETED_STEPS] = progress.completedSteps
+            prefs[COMPLETED_CHALLENGES] = progress.completedChallenges
+            progress.bestQuizScores.forEach { (quizId, score) ->
+                val key = stringPreferencesKey(QUIZ_PREFIX + quizId)
+                val best = parseScore(prefs[key])
+                if (best == null || score.ratio > best.ratio) prefs[key] = "${score.correct}/${score.total}"
+            }
+        }
+    }
+
     /** Efface la progression d'une machine, sans toucher aux autres. */
     suspend fun reset(machineId: String) {
         store(machineId).edit { prefs ->
