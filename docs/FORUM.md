@@ -68,7 +68,7 @@ gcloud run services update livescool --region=europe-west1 \
 ```
 Sans ces réglages, tout marche sauf « Mot de passe oublié » (message « pas encore disponible »).
 
-## Réinitialiser un mot de passe à la main (sans Brevo)
-Console › Firestore › `account_emails` : impossible de lire l'e-mail en clair (empreinte). Demander à l'utilisateur
-de supprimer son compte depuis l'app est impossible sans mot de passe : dans ce cas, supprimer à la main ses documents
-`accounts/<id>`, `account_emails/<empreinte>` et `account_pseudos/<pseudo>` pour qu'il puisse se réinscrire.
+## Débloquer quelqu'un sans Brevo (mot de passe perdu)
+Console › Firestore : dans `accounts`, trouver le document dont le champ `email` est le sien (noter son id), puis supprimer
+ce document, le document de `account_emails` et celui de `account_pseudos` dont `accountId` vaut cet id.
+La personne peut alors se réinscrire avec le même e-mail et le même pseudo (sa progression locale n'est pas touchée).
