@@ -142,6 +142,10 @@ test_course() {
   tap_text "$module" && shot "m-$slug-5-module"
   tap_text "$lesson" && shot "m-$slug-6-lecon"
   scroll_to_and_tap "Lancer le quiz" && shot "m-$slug-7-quiz"
+  restart
+  scroll_to_and_tap "Défis par style" && shot "m-$slug-8-defis"
+  restart
+  scroll_to_and_tap "La machine" && scroll_to_and_tap "Identifier les commandes" && shot "m-$slug-9-photo"
   check_crash "$name"
 }
 run_courses() {
