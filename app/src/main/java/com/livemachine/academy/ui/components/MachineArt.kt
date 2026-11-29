@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Album
 import androidx.compose.material.icons.outlined.AutoAwesomeMosaic
+import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Piano
@@ -44,6 +45,7 @@ val MachineCategory.icon: ImageVector
         MachineCategory.SYNTH -> Icons.Outlined.Piano
         MachineCategory.SEQUENCER -> Icons.Outlined.ViewWeek
         MachineCategory.HYBRID -> Icons.Outlined.AutoAwesomeMosaic
+        MachineCategory.SOFTWARE -> Icons.Outlined.Computer
     }
 
 private fun MachineCategory.accent(): Color = when (this) {
@@ -53,6 +55,7 @@ private fun MachineCategory.accent(): Color = when (this) {
     MachineCategory.SYNTH -> Violet
     MachineCategory.SEQUENCER -> Acid
     MachineCategory.HYBRID -> Color(0xFF6FD3FF)
+    MachineCategory.SOFTWARE -> Color(0xFFFFC857)
 }
 
 /**

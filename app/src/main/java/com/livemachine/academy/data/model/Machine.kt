@@ -56,6 +56,7 @@ enum class MachineCategory(val label: String) {
     SYNTH("Synthétiseur"),
     SEQUENCER("Séquenceur"),
     HYBRID("Machine hybride"),
+    SOFTWARE("Logiciel"),
 }
 
 /**

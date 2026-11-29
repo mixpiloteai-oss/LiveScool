@@ -100,7 +100,9 @@ internal object DerivedExtras {
 
     /** Ajoute commandes photo (si absentes) et un défi pour chaque style de la machine qui n'en a pas encore. */
     fun complete(machine: MachineProfile): MachineProfile = machine.copy(
-        identifiableControls = machine.identifiableControls.ifEmpty { photoControls(machine.progressPrefix, machine.sections) },
+        // Un logiciel ne se prend pas en photo : pas de repérage photo pour la catégorie Logiciel.
+        identifiableControls = if (machine.category == com.livemachine.academy.data.model.MachineCategory.SOFTWARE) machine.identifiableControls
+        else machine.identifiableControls.ifEmpty { photoControls(machine.progressPrefix, machine.sections) },
         challenges = machine.challenges + challenges(machine),
     )
 }

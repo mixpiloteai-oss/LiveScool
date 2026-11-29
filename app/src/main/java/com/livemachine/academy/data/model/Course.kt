@@ -63,6 +63,9 @@ enum class ManualDoc(val label: String, val validPages: IntRange) {
 
     /** Teenage Engineering OP-1 field — User guide, firmware 1.7.0 (REV 10, EN) ; pages du PDF (non numérotées). */
     OP1_FIELD_GUIDE("Guide OP-1 field", 2..70),
+
+    /** Manuel de référence Ableton Live 12, version française (pages imprimées = PDF). */
+    ABLETON_LIVE_12_MANUAL("Manuel Ableton Live 12", 1..1032),
 }
 
 /** Référence vers un document officiel (chapitre + pages). */

@@ -6,6 +6,7 @@ import com.livemachine.academy.data.model.MachineCategory.GROOVEBOX
 import com.livemachine.academy.data.model.MachineCategory.HYBRID
 import com.livemachine.academy.data.model.MachineCategory.SAMPLER
 import com.livemachine.academy.data.model.MachineCategory.SEQUENCER
+import com.livemachine.academy.data.model.MachineCategory.SOFTWARE
 import com.livemachine.academy.data.model.MachineCategory.SYNTH
 import com.livemachine.academy.data.model.MachineProfile
 import com.livemachine.academy.data.model.ManualSpec
@@ -244,6 +245,20 @@ object CatalogMachines {
         modules = OP1FieldContent.modules,
         sections = OP1FieldContent.sections,
     ).let(DerivedExtras::complete)
+    /** Logiciel : cours complet d'après le manuel de référence officiel (v2.23.0). */
+    val abletonLive12 = pending(
+        "ableton-live-12", "abl12-", "Ableton", "Live 12", SOFTWARE, "Logiciel de création musicale (DAW)",
+        "Logiciel pour composer, enregistrer, sampler, mixer et jouer en live, sur Windows et Mac.",
+        "Créer ta propre musique de A à Z à la souris : samples, rythmes, sons, arrangement, mixage et live.",
+        "Écran Session : scènes, clips et macros joués en direct.",
+        listOf("Hardtek", "Tribe", "Acidcore", "Mentalcore", "Techno", "Expérimental"),
+        ManualSpec("ableton-live-12-fr.pdf", "Manuel de référence Ableton Live 12, version française (Ableton)"),
+    ).copy(
+        note = AbletonLive12Content.note,
+        sourcesLabel = AbletonLive12Content.sourcesLabel,
+        modules = AbletonLive12Content.modules,
+        sections = AbletonLive12Content.sections,
+    ).let(DerivedExtras::complete)
     val seqtrak = pending(
         "yamaha-seqtrak", "sqt-", "Yamaha", "SEQTRAK", GROOVEBOX, "Groovebox portable",
         "Groovebox portable : batterie, synthés, sampler et séquenceur dans un seul appareil.",
@@ -273,6 +288,6 @@ object CatalogMachines {
     val all = listOf(
         digitaktII, octatrackMkII, mpcOnePlus, sp404MkII, tr8s, drumBruteImpact, dfam,
         td3, miniBrute2S, hydrasynthDesktop, take5, zeroCoast,
-        deluge, seqtrak, trackerPlus, op1Field, pyramidMk3, torsoT1,
+        deluge, seqtrak, trackerPlus, op1Field, pyramidMk3, torsoT1, abletonLive12,
     )
 }

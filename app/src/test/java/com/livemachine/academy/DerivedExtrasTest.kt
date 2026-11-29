@@ -15,7 +15,7 @@ class DerivedExtrasTest {
 
     @Test
     fun `chaque machine avec cours a des commandes photo citant le manuel`() {
-        withCourse.forEach { m ->
+        withCourse.filter { it.category != com.livemachine.academy.data.model.MachineCategory.SOFTWARE }.forEach { m ->
             assertTrue(m.id, m.identifiableControls.size >= 4)
             assertEquals(m.id, m.identifiableControls.size, m.identifiableControls.map { it.id }.toSet().size)
         }
