@@ -81,4 +81,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots
           git commit -m "Captures d'écran de l'émulateur [skip ci]" || exit 0
-          git push
+          # La branche a pu avancer pendant le test : on rejoue le commit des captures par-dessus.
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

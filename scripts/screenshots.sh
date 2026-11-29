@@ -46,6 +46,7 @@ PY2
 # Ferme les dialogues système « … isn't responding » (fréquents juste après le démarrage de l'émulateur).
 dismiss_system_dialogs() {
   if [ -n "$(coords_of "isn't responding")" ]; then
+    grep -o 'text="[^"]*responding[^"]*"' /tmp/ui.xml | head -1 >> "$OUT/diagnostic.txt"
     local wait; wait=$(coords_of "Wait")
     [ -n "$wait" ] && adb shell input tap $wait && echo "Dialogue système fermé" && sleep 2
   fi
