@@ -1,0 +1,311 @@
+package com.livemachine.academy.ui.screens.forum
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.livemachine.academy.data.forum.ForumPrefs
+import com.livemachine.academy.domain.forum.ForumRules
+import com.livemachine.academy.ui.components.AppTopBar
+import com.livemachine.academy.ui.components.EmptyState
+import com.livemachine.academy.ui.components.Eyebrow
+import com.livemachine.academy.ui.components.SectionCard
+
+private const val TOPIC = "topic"
+private const val REPLY = "reply"
+
+@Composable
+fun ForumScreen(
+    onBack: () -> Unit,
+    onOpenTopic: (String) -> Unit,
+    viewModel: ForumViewModel = viewModel(factory = ForumViewModel.Factory),
+) {
+    val machine by viewModel.machine.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val prefs by viewModel.prefs.collectAsStateWithLifecycle()
+    val now = remember(state.topics) { System.currentTimeMillis() }
+
+    Column(Modifier.fillMaxSize().imePadding()) {
+        AppTopBar(title = "Forum · ${machine.name}", onBack = onBack)
+        if (!viewModel.available) {
+            EmptyState("Forum non configuré", "Cette version de l'app n'a pas l'adresse du serveur. Le reste de l'application fonctionne hors ligne.")
+            return@Column
+        }
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Text(
+                    "Échange avec les autres utilisateurs de la ${machine.name} : questions, patterns, idées de live.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item { FilterChip(selected = state.style == null, onClick = { viewModel.filter(null) }, label = { Text("Tous") }) }
+                    items(viewModel.styles) { s ->
+                        FilterChip(selected = state.style == s, onClick = { viewModel.filter(s) }, label = { Text(s) })
+                    }
+                }
+            }
+            item {
+                if (!prefs.rulesAccepted || ForumRules.pseudoError(prefs.pseudo) != null) {
+                    CharterCard(prefs, viewModel::setPseudo, viewModel::acceptRules)
+                } else if (state.composing) {
+                    SectionCard {
+                        Eyebrow("Nouveau sujet · ${prefs.pseudo}")
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = state.draftTitle, onValueChange = viewModel::onTitle, label = { Text("Titre") },
+                            singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !state.posting,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedTextField(
+                            value = state.draftBody, onValueChange = viewModel::onBody, label = { Text("Message") },
+                            minLines = 3, maxLines = 8, modifier = Modifier.fillMaxWidth(), enabled = !state.posting,
+                            supportingText = { Text("${state.draftBody.length} / ${ForumRules.BODY_MAX}") },
+                        )
+                        Text("Style (facultatif)", style = MaterialTheme.typography.labelMedium)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item { FilterChip(selected = state.draftStyle == null, onClick = { viewModel.onDraftStyle(null) }, label = { Text("Aucun") }) }
+                            items(viewModel.styles) { s ->
+                                FilterChip(selected = state.draftStyle == s, onClick = { viewModel.onDraftStyle(s) }, label = { Text(s) })
+                            }
+                        }
+                        state.formError?.let {
+                            Spacer(Modifier.height(6.dp))
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Button(onClick = { viewModel.post(onOpenTopic) }, enabled = !state.posting) { Text(if (state.posting) "Publication…" else "Publier") }
+                            Spacer(Modifier.width(8.dp))
+                            TextButton(onClick = { viewModel.compose(false) }, enabled = !state.posting) { Text("Annuler") }
+                        }
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Button(onClick = { viewModel.compose(true) }) { Text("Nouveau sujet") }
+                        Spacer(Modifier.weight(1f))
+                        IconButton(onClick = viewModel::refresh) { Icon(Icons.Outlined.Refresh, contentDescription = "Actualiser") }
+                    }
+                }
+            }
+            when {
+                state.loading -> item { Loading("Chargement des sujets…") }
+                state.error != null -> item {
+                    SectionCard {
+                        Text(state.error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = viewModel::refresh) { Text("Réessayer") }
+                    }
+                }
+                state.topics.isEmpty() -> item {
+                    EmptyState("Aucun sujet", "Lance la première discussion sur ta ${machine.name}${state.style?.let { " en $it" } ?: ""}.")
+                }
+                else -> items(state.topics, key = { it.id }) { t ->
+                    SectionCard(onClick = { onOpenTopic(t.id) }) {
+                        t.style?.let { Eyebrow(it, color = MaterialTheme.colorScheme.secondary) }
+                        Text(t.title, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(4.dp))
+                        Text(t.body, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "${t.author} · ${ForumRules.ago(t.lastActivity, now)} · ${t.replyCount} réponse${if (t.replyCount > 1) "s" else ""}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ForumTopicScreen(
+    onBack: () -> Unit,
+    viewModel: ForumTopicViewModel = viewModel(factory = ForumTopicViewModel.Factory),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val prefs by viewModel.prefs.collectAsStateWithLifecycle()
+    val now = remember(state.replies, state.topic) { System.currentTimeMillis() }
+
+    Column(Modifier.fillMaxSize().imePadding()) {
+        AppTopBar(title = "Forum", onBack = onBack)
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            val topic = state.topic
+            when {
+                state.loading && topic == null -> item { Loading("Chargement…") }
+                topic == null -> item {
+                    SectionCard {
+                        Text(state.error ?: "Sujet introuvable.", color = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = viewModel::refresh) { Text("Réessayer") }
+                    }
+                }
+                else -> {
+                    item {
+                        SectionCard {
+                            topic.style?.let { Eyebrow(it, color = MaterialTheme.colorScheme.secondary) }
+                            Text(topic.title, style = MaterialTheme.typography.titleLarge)
+                            Spacer(Modifier.height(6.dp))
+                            Text(topic.body, style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(8.dp))
+                            Meta(topic.author, ForumRules.ago(topic.createdAt, now), mine = topic.mine) { viewModel.report(TOPIC, topic.id) }
+                        }
+                    }
+                    item {
+                        Text(
+                            "${state.replies.size} réponse${if (state.replies.size > 1) "s" else ""}",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+                    items(state.replies, key = { it.id }) { r ->
+                        SectionCard {
+                            Text(r.body, style = MaterialTheme.typography.bodyMedium)
+                            Spacer(Modifier.height(6.dp))
+                            Meta(r.author, ForumRules.ago(r.createdAt, now), mine = r.mine) { viewModel.report(REPLY, r.id) }
+                        }
+                    }
+                    state.notice?.let { n ->
+                        item {
+                            SectionCard {
+                                Text(n, style = MaterialTheme.typography.bodyMedium)
+                                TextButton(onClick = viewModel::dismissNotice) { Text("OK") }
+                            }
+                        }
+                    }
+                    item {
+                        Text(
+                            "Les conseils des membres ne sont pas vérifiés : le cours et le manuel font foi.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        if (state.topic != null) {
+            if (!prefs.rulesAccepted || ForumRules.pseudoError(prefs.pseudo) != null) {
+                Column(Modifier.padding(12.dp)) { CharterCard(prefs, viewModel::setPseudo, viewModel::acceptRules) }
+            } else {
+                state.formError?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp))
+                }
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = state.draft,
+                        onValueChange = viewModel::onDraft,
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Répondre en tant que ${prefs.pseudo}…") },
+                        maxLines = 5,
+                        enabled = !state.sending,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    FilledIconButton(onClick = viewModel::send, enabled = state.draft.isNotBlank() && !state.sending) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Envoyer")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Meta(author: String, ago: String, mine: Boolean, onReport: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "$author${if (mine) " (toi)" else ""} · $ago",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        if (!mine) {
+            if (confirm) {
+                TextButton(onClick = { confirm = false; onReport() }) { Text("Confirmer le signalement") }
+            } else {
+                IconButton(onClick = { confirm = true }) { Icon(Icons.Outlined.Flag, contentDescription = "Signaler") }
+            }
+        }
+    }
+}
+
+/** Charte + pseudo, demandés une fois avant de publier. */
+@Composable
+private fun CharterCard(prefs: ForumPrefs, onPseudo: (String) -> Unit, onAccept: () -> Unit) {
+    var pseudo by rememberSaveable(prefs.pseudo) { mutableStateOf(prefs.pseudo) }
+    val error = ForumRules.pseudoError(pseudo)
+    SectionCard {
+        Text("Charte du forum", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        ForumRules.CHARTER.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = pseudo,
+            onValueChange = { pseudo = it.take(ForumRules.PSEUDO_MAX) },
+            label = { Text("Ton pseudo public") },
+            singleLine = true,
+            isError = pseudo.isNotEmpty() && error != null,
+            supportingText = { Text(if (pseudo.isNotEmpty() && error != null) error else "Pas ton vrai nom.") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(onClick = { onPseudo(pseudo); onAccept() }, enabled = error == null) { Text("J'accepte la charte") }
+    }
+}
+
+@Composable
+private fun Loading(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}

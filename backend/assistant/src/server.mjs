@@ -5,6 +5,8 @@ import { loadPlanConfig } from './commerce/config.mjs';
 import { createStore } from './commerce/store.mjs';
 import { createCommerce, loadSigningKey } from './commerce/entitlements.mjs';
 import { createFakePlayClient, createGooglePlayClient } from './commerce/googlePlay.mjs';
+import { createForum } from './forum/forum.mjs';
+import { createFirestoreForumStore, createMemoryForumStore, metadataProjectId, metadataTokenSource } from './forum/store.mjs';
 
 // Variables (toutes côté serveur, jamais dans l'app) :
 //   ANTHROPIC_API_KEY, ASSISTANT_PROVIDER, ASSISTANT_MODEL, ASSISTANT_EFFORT, PORT
@@ -13,6 +15,8 @@ import { createFakePlayClient, createGooglePlayClient } from './commerce/googleP
 //   LMA_DATA_FILE : fichier JSON des abonnements et compteurs (sinon mémoire)
 //   BILLING_MODE = google | fake (fake : recette interne uniquement, jamais en production)
 //   PLAY_PACKAGE_NAME, GOOGLE_SERVICE_ACCOUNT_JSON (compte de service Play Console), RTDN_SECRET
+//   FORUM_STORE = firestore | memory | off (défaut memory) ; FORUM_PROJECT_ID (sinon projet Cloud Run),
+//   FORUM_DATABASE (défaut « (default) »), FORUM_ADMIN_KEY (modération), FORUM_SALT (empreinte des appareils)
 const env = process.env;
 const provider = await createProvider(env.ASSISTANT_PROVIDER || 'anthropic', env);
 if (provider.configured === false) {
@@ -39,7 +43,20 @@ if (env.LMA_ENTITLEMENT_PRIVATE_KEY) {
   });
 }
 
+let forum = null;
+const forumMode = env.FORUM_STORE || 'memory';
+if (forumMode === 'firestore') {
+  const projectId = env.FORUM_PROJECT_ID || env.GOOGLE_CLOUD_PROJECT || await metadataProjectId();
+  forum = createForum({
+    store: createFirestoreForumStore({ projectId, database: env.FORUM_DATABASE || '(default)', token: metadataTokenSource() }),
+    salt: env.FORUM_SALT || 'lma-forum',
+  });
+} else if (forumMode === 'memory') {
+  console.warn('Forum en mémoire : messages perdus au redémarrage (FORUM_STORE=firestore en production).');
+  forum = createForum({ store: createMemoryForumStore(), salt: env.FORUM_SALT || 'lma-forum' });
+}
+
 const port = Number(env.PORT || 8080);
-createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget) })).listen(port, () => {
-  console.log(`Live Machine Academy : port ${port}, IA ${provider.name}, offres ${commerce ? 'actives' : 'désactivées'}`);
+createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null })).listen(port, () => {
+  console.log(`Live Machine Academy : port ${port}, IA ${provider.name}, offres ${commerce ? 'actives' : 'désactivées'}, forum ${forum?.storeName ?? 'off'}`);
 });

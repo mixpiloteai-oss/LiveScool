@@ -21,6 +21,10 @@ import com.livemachine.academy.data.commerce.FreeEntitlementRepository
 import com.livemachine.academy.data.commerce.InstallIdRepository
 import com.livemachine.academy.data.commerce.RemoteEntitlementRepository
 import com.livemachine.academy.data.content.MachineCatalog
+import com.livemachine.academy.data.forum.ForumPrefsRepository
+import com.livemachine.academy.data.forum.ForumService
+import com.livemachine.academy.data.forum.HttpForumClient
+import com.livemachine.academy.data.forum.UnavailableForum
 import com.livemachine.academy.data.services.AudioAnalyzer
 import com.livemachine.academy.data.services.MusicAssistant
 import com.livemachine.academy.data.services.UnavailableAudioAnalyzer
@@ -99,4 +103,9 @@ class AppContainer(context: Context) {
     val assistantHistoryRepository = AssistantHistoryRepository(appContext.assistantStore)
     val settingsRepository = SettingsRepository(appContext.settingsStore)
     val photoRepository = MachinePhotoRepository(appContext, appContext.photoStore)
+
+    /** Forum communautaire : même serveur que l'assistant ; sans adresse, indisponible. */
+    val forumService: ForumService =
+        if (assistantConfigured) HttpForumClient(BuildConfig.ASSISTANT_URL, installId = installId) else UnavailableForum()
+    val forumPrefsRepository = ForumPrefsRepository(appContext.settingsStore)
 }

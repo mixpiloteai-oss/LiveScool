@@ -1,6 +1,6 @@
 # Politique de confidentialité — Live Machine Academy
 
-Dernière mise à jour : 27 novembre 2026
+Dernière mise à jour : 29 novembre 2026
 
 ## Qui est responsable ?
 
@@ -8,7 +8,7 @@ L'éditeur de Live Machine Academy : [À COMPLÉTER : nom ou raison sociale de l
 
 ## Ce qui reste sur ton téléphone
 
-Ta progression (leçons, quiz, exercices, défis), tes réglages, la photo de ta machine et tes repères, l'historique de l'assistant IA, un identifiant d'installation aléatoire et le dernier jeton de droits Premium. Ces données ne quittent pas le téléphone, sauf la sauvegarde Android de ton compte Google si tu l'as activée (le jeton de droits et les fichiers audio temporaires en sont exclus).
+Ta progression (leçons, quiz, exercices, défis), tes réglages, la photo de ta machine et tes repères, l'historique de l'assistant IA, un identifiant d'installation aléatoire, ton pseudo du forum et le dernier jeton de droits Premium. Ces données ne quittent pas le téléphone, sauf la sauvegarde Android de ton compte Google si tu l'as activée (le jeton de droits et les fichiers audio temporaires en sont exclus).
 
 ## Les cours fonctionnent hors ligne
 
@@ -17,6 +17,10 @@ Les leçons, quiz, exercices, défis et le repérage photo n'utilisent pas Inter
 ## Assistant IA
 
 Quand tu poses une question, l'app envoie à notre serveur : ta question (500 caractères maximum), tes 6 derniers messages, la machine choisie, la leçon ouverte, de courts extraits des leçons et ton niveau calculé, avec l'identifiant d'installation. Le serveur transmet ce texte au fournisseur d'IA (Anthropic) pour produire la réponse. Le serveur n'enregistre pas le contenu des conversations.
+
+## Forum communautaire
+
+Le forum est public : tes sujets et réponses sont visibles par tous les utilisateurs de l'app, avec ton pseudo (jamais ton nom ni ton compte). Pour publier, l'app envoie à notre serveur le texte, le pseudo, la machine, le style choisi et l'identifiant d'installation. Le serveur ne garde pas cet identifiant en clair : il en conserve seulement une empreinte chiffrée, qui sert à reconnaître tes propres messages, à compter les signalements et à appliquer les limites par jour. Les messages sont stockés dans une base de données Google Cloud (Firestore) dans l'Union européenne. Le texte est filtré automatiquement (insultes, liens, e-mails, téléphones refusés).
 
 ## Analyse audio et microphone
 
@@ -32,12 +36,12 @@ Comme tout service en ligne, le serveur voit l'adresse IP des requêtes ; elle s
 
 ## Durée de conservation
 
-Compteurs d'utilisation : jusqu'à la fin de la période concernée (jour ou mois), puis remplacés. État d'abonnement : pendant l'abonnement puis 12 mois maximum pour la gestion des litiges. Aucune donnée audio ni aucun contenu de conversation n'est conservé par le serveur.
+Compteurs d'utilisation : jusqu'à la fin de la période concernée (jour ou mois), puis remplacés. État d'abonnement : pendant l'abonnement puis 12 mois maximum pour la gestion des litiges. Messages du forum : tant qu'ils restent publiés ; un message supprimé par la modération est vidé de son texte. Aucune donnée audio ni aucun contenu de conversation avec l'assistant n'est conservé par le serveur.
 
 ## Tes droits
 
-Tu peux à tout moment effacer l'historique de l'assistant, ta photo et ta progression depuis l'app, et réinitialiser ton identifiant d'installation (Paramètres › Confidentialité). Conformément au RGPD, tu peux demander l'accès, la rectification ou la suppression des données liées à ton identifiant d'installation en écrivant à [À COMPLÉTER : adresse e-mail de contact]. Tu peux aussi saisir la CNIL.
+Tu peux à tout moment effacer l'historique de l'assistant, ta photo et ta progression depuis l'app, et réinitialiser ton identifiant d'installation (Paramètres › Confidentialité). Conformément au RGPD, tu peux demander l'accès, la rectification ou la suppression des données liées à ton identifiant d'installation en écrivant à [À COMPLÉTER : adresse e-mail de contact]. Pour faire supprimer un de tes messages du forum, écris à la même adresse en indiquant son titre. Tu peux aussi saisir la CNIL.
 
 ## Sous-traitants
 
-Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Paiements : Google Play.
+Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données du forum : Google Cloud Firestore. Paiements : Google Play.

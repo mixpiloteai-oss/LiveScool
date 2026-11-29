@@ -35,6 +35,8 @@ import com.livemachine.academy.ui.screens.catalog.CatalogScreen
 import com.livemachine.academy.ui.screens.challenges.ChallengesScreen
 import com.livemachine.academy.ui.screens.exercises.ExercisesScreen
 import com.livemachine.academy.ui.screens.glossary.GlossaryScreen
+import com.livemachine.academy.ui.screens.forum.ForumScreen
+import com.livemachine.academy.ui.screens.forum.ForumTopicScreen
 import com.livemachine.academy.ui.screens.home.HomeScreen
 import com.livemachine.academy.ui.screens.lesson.LessonScreen
 import com.livemachine.academy.ui.screens.machine.MachineScreen
@@ -139,6 +141,7 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
                 onOpenReview = openReview,
                 onOpenAssistant = { navController.navigate(AssistantRoute()) },
                 onOpenAudio = { navController.navigate(AudioAnalysisRoute) },
+                onOpenForum = { navController.navigate(ForumRoute) },
                 onOpenCatalog = { navController.navigate(CatalogRoute) },
             )
         }
@@ -146,6 +149,8 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
         composable<AssistantRoute> { AssistantScreen(onBack = back, onOpenPremium = { navController.navigate(PremiumRoute) }) }
         composable<AudioAnalysisRoute> { AudioAnalysisScreen(onBack = back, onOpenPremium = { navController.navigate(PremiumRoute) }) }
         composable<PremiumRoute> { PremiumScreen(onBack = back) }
+        composable<ForumRoute> { ForumScreen(onBack = back, onOpenTopic = { navController.navigate(ForumTopicRoute(it)) }) }
+        composable<ForumTopicRoute> { ForumTopicScreen(onBack = back) }
         composable<PathRoute> {
             PathScreen(
                 onOpenModule = openModule,

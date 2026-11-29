@@ -26,6 +26,8 @@ object QuizKind {
 /** [lessonId] : leçon d'où l'assistant est ouvert (vide = contexte de la machine choisie). */
 @Serializable data class AssistantRoute(val lessonId: String = "")
 @Serializable data object AudioAnalysisRoute
+@Serializable data object ForumRoute
+@Serializable data class ForumTopicRoute(val topicId: String)
 @Serializable data object PremiumRoute
 
 /** [kind] : [PRIVACY] (politique de confidentialité + contrôle des données) ou [TERMS] (conditions d'utilisation). */
