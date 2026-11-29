@@ -107,7 +107,8 @@ Kotlin 2.1.20, Compose + Material 3 (sombre, magenta), MVVM + StateFlow, Navigat
 - v2.11.0 cours ASM Hydrasynth Desktop (7 modules × 3 leçons `VERIFIED`, 4 q./leçon, fiche 4 sections). Tests `HydrasynthContentTest`.
 - v2.12.0 cours Teenage Engineering OP-1 field (5 modules × 3 leçons `VERIFIED`, 4 q./leçon, fiche 4 sections). Tests `OP1FieldContentTest`.
 - Tous les manuels reçus ont leur cours (14 machines).
-- v2.13.0 `DerivedExtras` : pour les 12 cours récents, commandes photo = commandes de la fiche (avec `ManualRef`), défis par style = exercices de leçon dont l'indication de style nomme hardtek/tribe/acid/mental (2 max par style, ids `<leçon>-defi`). Rien de nouveau inventé. Tests `DerivedExtrasTest`. Script émulateur `scripts/screenshots.sh courses` (12 machines : catalogue, fiche, module 1, leçon 1, quiz, plantages logcat).
+- v2.13.0 `DerivedExtras` : pour les 12 cours récents, commandes photo = commandes de la fiche (avec `ManualRef`), défis par style = exercices de leçon dont l'indication de style nomme hardtek/tribe/acid/mental (2 max par style, ids `<leçon>-defi`). Rien de nouveau inventé. Tests `DerivedExtrasTest`. Script émulateur `scripts/screenshots.sh courses` (12 machines : catalogue, fiche, module 1, leçon 1, quiz, défis, photo, plantages logcat) ; workflow `screenshots.yml` `script_mode=courses` (≈ 75 min, délai 100 min, rebase avant push des captures). 29/11/2026 : run 46262141318 vert, 110 captures, aucun plantage.
+- v2.13.1 : source des commandes de leçon affichée avec le nom exact du manuel (plus de minuscules forcées).
 - Manuels manquants (6) : MPC One+, 0-Coast, SEQTRAK, Tracker+, Pyramid MK3 (manuel officiel), T-1.
 
 ## Prochaine tâche
