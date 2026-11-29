@@ -11,6 +11,8 @@ import { createFirestoreDb, createMemoryDb, forumStoreOn } from './db.mjs';
 import { createAccounts } from './account/accounts.mjs';
 import { createBrevoMailer } from './account/mailer.mjs';
 import { createSettings } from './admin/settings.mjs';
+import { createLives } from './lives/lives.mjs';
+import { createGcsBlobStore, createMemoryBlobStore } from './lives/blob.mjs';
 
 // Variables (toutes côté serveur, jamais dans l'app) :
 //   ANTHROPIC_API_KEY, ASSISTANT_PROVIDER, ASSISTANT_MODEL, ASSISTANT_EFFORT, PORT
@@ -23,6 +25,7 @@ import { createSettings } from './admin/settings.mjs';
 //   FORUM_DATABASE (défaut « (default) »), FORUM_ADMIN_KEY (modération), FORUM_SALT (empreinte des appareils)
 //   Comptes (même base que le forum) : ACCOUNTS=off pour les couper ; BREVO_API_KEY + MAIL_FROM (+ MAIL_FROM_NAME)
 //   pour les e-mails « mot de passe oublié » ; ADMIN_EMAILS (e-mails des comptes admin, séparés par des virgules)
+//   LIVES_BUCKET : bucket Cloud Storage des fichiers audio des lives (sinon mémoire : perdus au redémarrage)
 const env = process.env;
 const provider = await createProvider(env.ASSISTANT_PROVIDER || 'anthropic', env);
 if (provider.configured === false) {
@@ -51,6 +54,7 @@ if (env.LMA_ENTITLEMENT_PRIVATE_KEY) {
 
 let forum = null;
 let accounts = null;
+let lives = null;
 const forumMode = env.FORUM_STORE || 'memory';
 let db = null;
 if (forumMode === 'firestore') {
@@ -72,10 +76,13 @@ if (db) {
     const adminEmails = (env.ADMIN_EMAILS || '').split(',').map((e) => e.trim()).filter(Boolean);
     if (!adminEmails.length) console.warn('ADMIN_EMAILS vide : aucun compte admin.');
     accounts = createAccounts({ db, mailer, forumStore, adminEmails });
+    const blobs = env.LIVES_BUCKET ? createGcsBlobStore({ bucket: env.LIVES_BUCKET, token: metadataTokenSource() }) : createMemoryBlobStore();
+    if (!env.LIVES_BUCKET) console.warn('LIVES_BUCKET absent : fichiers des lives en mémoire (perdus au redémarrage).');
+    lives = createLives({ db, blobs, hashOf: forum.hashOf, settings: () => settings.get() });
   }
 }
 
 const port = Number(env.PORT || 8080);
-createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null, accounts, db, settings })).listen(port, () => {
+createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null, accounts, db, settings, lives })).listen(port, () => {
   console.log(`Live Machine Academy : port ${port}, IA ${provider.name}, offres ${commerce ? 'actives' : 'désactivées'}, forum ${forum?.storeName ?? 'off'}, comptes ${accounts ? 'actifs' : 'off'}`);
 });

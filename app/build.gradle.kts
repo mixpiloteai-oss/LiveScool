@@ -13,8 +13,8 @@ android {
         applicationId = "com.livemachine.academy"
         minSdk = 26
         targetSdk = 35
-        versionCode = 44
-        versionName = "2.21.0"
+        versionCode = 45
+        versionName = "2.22.0"
         // Adresse publique du backend de l'assistant IA (jamais de clé API ici).
         val assistantUrl = System.getenv("LMA_ASSISTANT_URL") ?: (project.findProperty("lmaAssistantUrl") as String?) ?: ""
         buildConfigField("String", "ASSISTANT_URL", "\"$assistantUrl\"")

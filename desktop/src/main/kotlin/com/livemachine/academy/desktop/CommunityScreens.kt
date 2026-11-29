@@ -518,6 +518,7 @@ fun AdminScreen(c: DesktopContainer, nav: Nav) {
                     SectionCard {
                         Text("Comptes : ${s.accounts ?: "?"}", style = MaterialTheme.typography.titleLarge)
                         Text("Sujets : ${s.topics ?: "?"} · Réponses : ${s.replies ?: "?"}")
+                        Text("Lives : ${s.lives ?: "?"} · Commentaires de lives : ${s.comments ?: "?"}")
                         Text("À modérer : ${s.flagged} (dont ${s.hidden} masqués)", fontWeight = FontWeight.SemiBold, color = if (s.flagged > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                     }
                 }
@@ -527,8 +528,9 @@ fun AdminScreen(c: DesktopContainer, nav: Nav) {
                 if (flagged.isEmpty()) item { EmptyState("Rien à modérer", "Aucun message signalé ou masqué.") }
                 items(flagged.toList(), key = { it.id }) { f ->
                     SectionCard {
-                        Eyebrow("${if (f.kind == "topic") "Sujet" else "Réponse"} · ${f.machineId} · ${f.reports} signalement(s)${if (f.hidden) " · masqué" else ""}", color = MaterialTheme.colorScheme.secondary)
-                        if (f.kind == "reply") Text("Dans « ${f.topicTitle} »", style = MaterialTheme.typography.labelMedium)
+                        val kindLabel = mapOf("topic" to "Sujet", "reply" to "Réponse", "live" to "Live", "live_comment" to "Commentaire de live")[f.kind] ?: f.kind
+                        Eyebrow("$kindLabel · ${f.machineId} · ${f.reports} signalement(s)${if (f.hidden) " · masqué" else ""}", color = MaterialTheme.colorScheme.secondary)
+                        if (f.kind == "reply" || f.kind == "live_comment") Text("Dans « ${f.topicTitle} »", style = MaterialTheme.typography.labelMedium)
                         f.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                         Text(f.body)
                         Text("par ${f.author}", style = MaterialTheme.typography.labelMedium)
@@ -570,6 +572,8 @@ private fun AdminSettingsForm(s: AdminSettings, onSave: (AdminSettings) -> Unit)
     var replies by remember(s) { mutableStateOf(s.repliesPerDay.toString()) }
     var reports by remember(s) { mutableStateOf(s.hideAfterReports.toString()) }
     var words by remember(s) { mutableStateOf(s.bannedWords.joinToString(", ")) }
+    var livesMode by remember(s) { mutableStateOf(s.livesMode) }
+    var livesPerDay by remember(s) { mutableStateOf(s.livesPerDay.toString()) }
     SectionCard {
         Eyebrow("Annonce sur l'accueil")
         OutlinedTextField(announcement, { announcement = it.take(280) }, Modifier.fillMaxWidth(), placeholder = { Text("Vide = pas d'annonce") }, minLines = 2)
@@ -580,6 +584,11 @@ private fun AdminSettingsForm(s: AdminSettings, onSave: (AdminSettings) -> Unit)
         Field(topics, { topics = it.filter(Char::isDigit).take(3) }, "Sujets par jour et par membre (0–100)", type = KeyboardType.Number)
         Field(replies, { replies = it.filter(Char::isDigit).take(3) }, "Réponses par jour et par membre (0–500)", type = KeyboardType.Number)
         Field(reports, { reports = it.filter(Char::isDigit).take(2) }, "Masquer après N signalements (1–50)", type = KeyboardType.Number)
+        Eyebrow("Partage de lives")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("open" to "Ouvert", "readonly" to "Lecture seule", "closed" to "Fermé").forEach { (v, l) -> FilterChip(selected = livesMode == v, onClick = { livesMode = v }, label = { Text(l) }) }
+        }
+        Field(livesPerDay, { livesPerDay = it.filter(Char::isDigit).take(2) }, "Lives publiés par jour et par membre (0–50)", type = KeyboardType.Number)
         OutlinedTextField(words, { words = it }, Modifier.fillMaxWidth(), label = { Text("Mots interdits en plus (séparés par des virgules)") }, minLines = 2)
         Spacer(Modifier.height(8.dp))
         Button(onClick = {
@@ -588,6 +597,7 @@ private fun AdminSettingsForm(s: AdminSettings, onSave: (AdminSettings) -> Unit)
                     announcement.trim(), mode,
                     topics.toIntOrNull() ?: s.topicsPerDay, replies.toIntOrNull() ?: s.repliesPerDay, reports.toIntOrNull() ?: s.hideAfterReports,
                     words.split(',', '\n').map { it.trim() }.filter { it.length >= 2 },
+                    livesMode, livesPerDay.toIntOrNull() ?: s.livesPerDay,
                 ),
             )
         }) { Text("Enregistrer") }

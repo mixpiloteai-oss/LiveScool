@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 import java.net.URLEncoder
 
 /** Réglages publics lus par toute l'app : bandeau d'annonce et état du forum. */
-@Serializable data class PublicConfig(val announcement: String = "", val forumMode: String = "open")
+@Serializable data class PublicConfig(val announcement: String = "", val forumMode: String = "open", val livesMode: String = "open")
 
 @Serializable
 data class AdminSettings(
@@ -19,6 +19,8 @@ data class AdminSettings(
     val repliesPerDay: Int = 40,
     val hideAfterReports: Int = 3,
     val bannedWords: List<String> = emptyList(),
+    val livesMode: String = "open",
+    val livesPerDay: Int = 3,
 )
 
 @Serializable
@@ -26,6 +28,8 @@ data class AdminStats(
     val accounts: Int? = null,
     val topics: Int? = null,
     val replies: Int? = null,
+    val lives: Int? = null,
+    val comments: Int? = null,
     val flagged: Int = 0,
     val hidden: Int = 0,
     val store: String = "",
@@ -89,7 +93,7 @@ class AdminClient(private val http: ApiHttp, private val accounts: AccountReposi
         }
     }
 
-    /** [action] : delete, restore, dismiss, pin, unpin, lock, unlock. */
+    /** [kind] : topic, reply, live, live_comment ; [action] : delete, restore, dismiss, pin, unpin, lock, unlock. */
     suspend fun moderate(kind: String, id: String, action: String): AppResult<Unit> = withAuth {
         when (val r = http.call("POST", "/v1/admin/moderate", http.json.encodeToString(ModerateBody.serializer(), ModerateBody(kind, id, action)), ModerateReply.serializer(), it)) {
             is AppResult.Success -> AppResult.Success(Unit)

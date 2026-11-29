@@ -29,6 +29,9 @@ object QuizKind {
 @Serializable data object ForumRoute
 @Serializable data object AccountRoute
 @Serializable data object AdminRoute
+@Serializable data object LivesRoute
+@Serializable data object PublishLiveRoute
+@Serializable data class LiveRoute(val liveId: String)
 @Serializable data class ForumTopicRoute(val topicId: String)
 @Serializable data object PremiumRoute
 

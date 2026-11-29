@@ -542,6 +542,7 @@ fun SettingsScreen(c: DesktopContainer, nav: Nav) {
             Section("Informations") {
                 Text("Données enregistrées dans : ${DesktopPaths.dataDir.absolutePath}", style = MaterialTheme.typography.bodySmall)
                 Row {
+                    TextButton(onClick = { nav.go(Screen.Privacy) }) { Text("Mes données") }
                     TextButton(onClick = { nav.go(Screen.Legal("privacy")) }) { Text("Confidentialité") }
                     TextButton(onClick = { nav.go(Screen.Legal("terms")) }) { Text("Conditions d'utilisation") }
                 }

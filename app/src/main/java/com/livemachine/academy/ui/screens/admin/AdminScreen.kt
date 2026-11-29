@@ -61,6 +61,9 @@ import kotlinx.coroutines.launch
 
 enum class AdminTab(val label: String) { DASHBOARD("Tableau de bord"), SETTINGS("Réglages"), MODERATION("Modération"), USERS("Utilisateurs") }
 
+/** Types d'éléments modérés (valeurs du serveur). */
+val KIND_LABELS = mapOf("topic" to "Sujet", "reply" to "Réponse", "live" to "Live", "live_comment" to "Commentaire de live").withDefault { it }
+
 /** Libellés des modes du forum (valeurs du serveur). */
 val FORUM_MODES = listOf("open" to "Ouvert", "readonly" to "Lecture seule", "closed" to "Fermé")
 
@@ -170,6 +173,7 @@ private fun Dashboard(s: AdminStats, onOpenModeration: () -> Unit) {
         Text("Comptes : ${s.accounts ?: "?"}", style = MaterialTheme.typography.titleMedium)
         Text("Sujets du forum : ${s.topics ?: "?"}", style = MaterialTheme.typography.bodyLarge)
         Text("Réponses : ${s.replies ?: "?"}", style = MaterialTheme.typography.bodyLarge)
+        Text("Lives partagés : ${s.lives ?: "?"} · commentaires : ${s.comments ?: "?"}", style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(10.dp))
         Text(
             "À modérer : ${s.flagged} (dont ${s.hidden} masqué${if (s.hidden > 1) "s" else ""} automatiquement)",
@@ -191,6 +195,8 @@ private fun SettingsForm(s: AdminSettings, enabled: Boolean, onSave: (AdminSetti
     var replies by rememberSaveable(s) { mutableStateOf(s.repliesPerDay.toString()) }
     var reports by rememberSaveable(s) { mutableStateOf(s.hideAfterReports.toString()) }
     var words by rememberSaveable(s) { mutableStateOf(s.bannedWords.joinToString(", ")) }
+    var livesMode by rememberSaveable(s) { mutableStateOf(s.livesMode) }
+    var livesPerDay by rememberSaveable(s) { mutableStateOf(s.livesPerDay.toString()) }
     SectionCard {
         Eyebrow("Annonce sur l'accueil")
         OutlinedTextField(
@@ -215,6 +221,12 @@ private fun SettingsForm(s: AdminSettings, enabled: Boolean, onSave: (AdminSetti
         NumberField("Sujets par jour et par membre (0–100)", topics, enabled) { topics = it }
         NumberField("Réponses par jour et par membre (0–500)", replies, enabled) { replies = it }
         NumberField("Masquer après N signalements (1–50)", reports, enabled) { reports = it }
+        Spacer(Modifier.height(8.dp))
+        Eyebrow("Partage de lives")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FORUM_MODES.forEach { (value, label) -> FilterChip(selected = livesMode == value, onClick = { livesMode = value }, label = { Text(label) }) }
+        }
+        NumberField("Lives publiés par jour et par membre (0–50)", livesPerDay, enabled) { livesPerDay = it }
         OutlinedTextField(
             value = words, onValueChange = { words = it }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             label = { Text("Mots interdits en plus du filtre (séparés par des virgules)") }, minLines = 2, enabled = enabled,
@@ -231,6 +243,8 @@ private fun SettingsForm(s: AdminSettings, enabled: Boolean, onSave: (AdminSetti
                         repliesPerDay = replies.toIntOrNull() ?: s.repliesPerDay,
                         hideAfterReports = reports.toIntOrNull() ?: s.hideAfterReports,
                         bannedWords = words.split(',', '\n').map { it.trim() }.filter { it.length >= 2 },
+                        livesMode = livesMode,
+                        livesPerDay = livesPerDay.toIntOrNull() ?: s.livesPerDay,
                     ),
                 )
             },
@@ -252,11 +266,11 @@ private fun FlaggedCard(f: FlaggedItem, enabled: Boolean, onAction: (String) -> 
     var confirmDelete by rememberSaveable(f.id) { mutableStateOf(false) }
     SectionCard {
         Eyebrow(
-            (if (f.kind == "topic") "Sujet" else "Réponse") + " · ${f.machineId} · ${f.reports} signalement${if (f.reports > 1) "s" else ""}" +
+            KIND_LABELS.getValue(f.kind) + " · ${f.machineId} · ${f.reports} signalement${if (f.reports > 1) "s" else ""}" +
                 if (f.hidden) " · masqué" else "",
             color = if (f.hidden) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
         )
-        if (f.kind == "reply") Text("Dans « ${f.topicTitle} »", style = MaterialTheme.typography.labelMedium)
+        if (f.kind == "reply" || f.kind == "live_comment") Text("Dans « ${f.topicTitle} »", style = MaterialTheme.typography.labelMedium)
         f.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
         Text(f.body, style = MaterialTheme.typography.bodyMedium)
         Text("par ${f.author}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

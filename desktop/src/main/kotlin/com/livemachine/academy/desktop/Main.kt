@@ -22,6 +22,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Home
@@ -78,6 +84,15 @@ sealed interface Screen {
     data object Admin : Screen
     data object Settings : Screen
     data class Legal(val kind: String) : Screen
+    data object Lives : Screen
+    data object PublishLive : Screen
+    data class Live(val id: String) : Screen
+    data object Audio : Screen
+    data object Exercises : Screen
+    data object Progress : Screen
+    data object Workshops : Screen
+    data object Photo : Screen
+    data object Privacy : Screen
 }
 
 /** Historique de navigation (retour : Alt + ←). */
@@ -133,6 +148,15 @@ fun App(c: DesktopContainer, nav: Nav) {
                     Screen.Admin -> AdminScreen(c, nav)
                     Screen.Settings -> SettingsScreen(c, nav)
                     is Screen.Legal -> LegalScreen(nav, s.kind)
+                    Screen.Lives -> LivesScreen(c, nav)
+                    Screen.PublishLive -> PublishLiveScreen(c, nav)
+                    is Screen.Live -> LiveScreen(c, nav, s.id)
+                    Screen.Audio -> AudioScreen(c, nav)
+                    Screen.Exercises -> ExercisesScreen(c, nav)
+                    Screen.Progress -> ProgressScreen(c, nav)
+                    Screen.Workshops -> WorkshopsScreen(c, nav)
+                    Screen.Photo -> PhotoScreen(c, nav)
+                    Screen.Privacy -> PrivacyScreen(c, nav)
                 }
             }
         }
@@ -147,10 +171,16 @@ private fun Sidebar(nav: Nav, isAdmin: Boolean) {
         NavItem("Accueil", Icons.Outlined.Home, Screen.Home),
         NavItem("Machines", Icons.Outlined.ViewModule, Screen.Catalog),
         NavItem("Parcours", Icons.Outlined.Route, Screen.Path),
+        NavItem("Exercices", Icons.Outlined.FitnessCenter, Screen.Exercises),
         NavItem("Défis", Icons.Outlined.EmojiEvents, Screen.Challenges),
+        NavItem("Ateliers", Icons.Outlined.Build, Screen.Workshops),
+        NavItem("Progression", Icons.Outlined.Insights, Screen.Progress),
         NavItem("Fiche machine", Icons.Outlined.Tune, Screen.Machine),
+        NavItem("Photo de ma machine", Icons.Outlined.PhotoCamera, Screen.Photo),
         NavItem("Glossaire", Icons.Outlined.LibraryBooks, Screen.Glossary),
         NavItem("Assistant IA", Icons.Outlined.AutoAwesome, Screen.Assistant()),
+        NavItem("Analyse audio", Icons.Outlined.GraphicEq, Screen.Audio),
+        NavItem("Lives", Icons.Outlined.LibraryMusic, Screen.Lives),
         NavItem("Forum", Icons.Outlined.Forum, Screen.Forum),
         NavItem("Mon compte", Icons.Outlined.AccountCircle, Screen.Account),
         if (isAdmin) NavItem("Administration", Icons.Outlined.AdminPanelSettings, Screen.Admin) else null,

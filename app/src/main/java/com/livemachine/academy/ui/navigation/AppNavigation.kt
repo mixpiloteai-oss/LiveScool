@@ -37,6 +37,9 @@ import com.livemachine.academy.ui.screens.exercises.ExercisesScreen
 import com.livemachine.academy.ui.screens.glossary.GlossaryScreen
 import com.livemachine.academy.ui.screens.account.AccountScreen
 import com.livemachine.academy.ui.screens.admin.AdminScreen
+import com.livemachine.academy.ui.screens.lives.LiveDetailScreen
+import com.livemachine.academy.ui.screens.lives.LivesScreen
+import com.livemachine.academy.ui.screens.lives.PublishLiveScreen
 import com.livemachine.academy.ui.screens.forum.ForumScreen
 import com.livemachine.academy.ui.screens.forum.ForumTopicScreen
 import com.livemachine.academy.ui.screens.home.HomeScreen
@@ -146,6 +149,7 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
                 onOpenForum = { navController.navigate(ForumRoute) },
                 onOpenAccount = { navController.navigate(AccountRoute) },
                 onOpenAdmin = { navController.navigate(AdminRoute) },
+                onOpenLives = { navController.navigate(LivesRoute) },
                 onOpenCatalog = { navController.navigate(CatalogRoute) },
             )
         }
@@ -161,6 +165,18 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
             AccountScreen(onBack = back, onOpenLegal = { navController.navigate(LegalRoute(it)) }, onOpenAdmin = { navController.navigate(AdminRoute) })
         }
         composable<AdminRoute> { AdminScreen(onBack = back) }
+        composable<LivesRoute> {
+            LivesScreen(
+                onBack = back,
+                onOpenLive = { navController.navigate(LiveRoute(it)) },
+                onPublish = { navController.navigate(PublishLiveRoute) },
+                onOpenAccount = { navController.navigate(AccountRoute) },
+            )
+        }
+        composable<PublishLiveRoute> {
+            PublishLiveScreen(onBack = back, onPublished = { id -> navController.popBackStack(); navController.navigate(LiveRoute(id)) })
+        }
+        composable<LiveRoute> { LiveDetailScreen(onBack = back, onOpenAccount = { navController.navigate(AccountRoute) }) }
         composable<PathRoute> {
             PathScreen(
                 onOpenModule = openModule,

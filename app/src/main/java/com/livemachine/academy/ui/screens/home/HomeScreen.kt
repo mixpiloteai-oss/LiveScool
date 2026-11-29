@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -62,6 +63,7 @@ fun HomeScreen(
     onOpenForum: () -> Unit = {},
     onOpenAccount: () -> Unit = {},
     onOpenAdmin: () -> Unit = {},
+    onOpenLives: () -> Unit = {},
     onOpenCatalog: () -> Unit = {},
     viewModel: OverviewViewModel = viewModel(factory = OverviewViewModel.Factory),
     community: CommunityViewModel = viewModel(factory = CommunityViewModel.Factory),
@@ -167,6 +169,7 @@ fun HomeScreen(
             }
             item { Shortcut(Icons.Outlined.AutoAwesome, "Assistant IA", "Questions sur ta ${state.machine.name}, idées de live", onOpenAssistant) }
             item { Shortcut(Icons.Outlined.GraphicEq, "Analyse audio IA", "Tempo, kick, breaks et conseils sur ton extrait", onOpenAudio) }
+            item { Shortcut(Icons.Outlined.LibraryMusic, "Lives de la communauté", "Écoute, partage ton live, likes et commentaires", onOpenLives) }
             item { Shortcut(Icons.Outlined.Forum, "Forum", "Échange avec la communauté ${state.machine.name}", onOpenForum) }
             item { Shortcut(Icons.Outlined.AccountCircle, "Mon compte", "Pseudo unique, progression sauvegardée sur tous tes téléphones", onOpenAccount) }
             if (isAdmin) item { Shortcut(Icons.Outlined.AdminPanelSettings, "Administration", "Annonce, forum, modération, utilisateurs", onOpenAdmin) }

@@ -26,6 +26,10 @@ Le compte est facultatif pour les cours ; il est nécessaire pour écrire sur le
 
 Le forum est public : tes sujets et réponses sont visibles par tous les utilisateurs de l'app, avec ton pseudo (jamais ton nom ni ton compte). Pour publier, il faut être connecté : le message est signé avec le pseudo de ton compte. Le serveur garde, à côté du message, une empreinte de l'identifiant de ton compte (jamais ton e-mail), qui sert à reconnaître tes propres messages, à compter les signalements et à appliquer les limites par jour. Les messages et les comptes sont stockés dans une base de données Google Cloud (Firestore) en Belgique (europe-west1). Le texte est filtré automatiquement (insultes, liens, e-mails, téléphones refusés).
 
+## Lives partagés
+
+Quand tu publies un live, l'app envoie à notre serveur le fichier audio que tu as choisi (25 Mo maximum), son titre, sa description, la machine et le style, avec ton compte. Le fichier est stocké sur Google Cloud Storage (Belgique) et peut être écouté par tous les utilisateurs de l'app, avec ton pseudo ; les likes et commentaires sont aussi publics (pseudo). Tu peux supprimer à tout moment tes lives et tes commentaires ; la suppression de ton compte efface tous tes lives et leurs fichiers. Le serveur n'analyse pas ces fichiers et ne les transmet à aucun fournisseur d'IA.
+
 ## Analyse audio et microphone
 
 Le micro n'est utilisé que lorsque tu appuies sur « Enregistrer », avec l'autorisation Android demandée à ce moment-là. Rien n'est envoyé tant que tu n'as pas coché le consentement et appuyé sur « Envoyer pour analyse ». L'extrait (WAV mono, 60 s maximum) est analysé en mémoire par notre serveur puis oublié : il n'est ni stocké ni transmis au fournisseur d'IA, qui reçoit uniquement les mesures (tempo, niveaux, structure). Le fichier temporaire du téléphone est supprimé après l'analyse, à l'abandon et au redémarrage de l'app.
@@ -48,4 +52,4 @@ Tu peux à tout moment effacer l'historique de l'assistant, ta photo et ta progr
 
 ## Sous-traitants
 
-Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes et du forum : Google Cloud Firestore. Envoi des e-mails de réinitialisation : Brevo. Paiements : Google Play.
+Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes, du forum et des lives : Google Cloud Firestore ; fichiers des lives : Google Cloud Storage. Envoi des e-mails de réinitialisation : Brevo. Paiements : Google Play.

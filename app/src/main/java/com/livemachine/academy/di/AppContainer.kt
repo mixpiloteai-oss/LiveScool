@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.livemachine.academy.BuildConfig
 import com.livemachine.academy.data.account.AccountRepository
 import com.livemachine.academy.data.admin.AdminClient
+import com.livemachine.academy.data.lives.LivesClient
 import com.livemachine.academy.data.account.RemoteAccountRepository
 import com.livemachine.academy.data.net.ApiHttp
 import com.livemachine.academy.data.sync.ProgressSyncManager
@@ -55,6 +56,7 @@ private val Context.accountStore: DataStore<Preferences> by preferencesDataStore
 /** Injection de dépendances manuelle : suffisante pour une app de cette taille. */
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
+    val application: android.app.Application = appContext as android.app.Application
 
     val courseRepository = CourseRepository()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -101,6 +103,9 @@ class AppContainer(context: Context) {
 
     /** Administration (écran visible seulement pour un compte admin ; droits vérifiés par le serveur). */
     val adminClient: AdminClient? = if (assistantConfigured) AdminClient(api, accountRepository) else null
+
+    /** Partage de lives (écoute libre ; publier, liker, commenter avec un compte). */
+    val livesClient: LivesClient? = if (assistantConfigured) LivesClient(api, accountRepository) else null
     val audioAnalyzer: AudioAnalyzer =
         if (assistantConfigured) HttpAudioAnalysisClient(BuildConfig.ASSISTANT_URL, installId = installId) else UnavailableAudioAnalyzer()
     val audioDecoder = AudioDecoder(appContext)

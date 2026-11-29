@@ -94,3 +94,20 @@ Puis dans l'app : Mon compte → se déconnecter / se reconnecter (ou redémarre
 
 API : `GET /v1/config` (public), `/v1/admin/{stats,settings,flagged,moderate,users,users/ban}` (Bearer d'un compte admin).
 Les anciennes routes `/v1/forum/admin/*` avec `X-LMA-Admin` restent utilisables depuis Cloud Shell.
+
+# Lives partagés (v2.22.0)
+
+Les membres connectés publient l'enregistrement audio de leur live (MP3, M4A/AAC, WAV, OGG, FLAC, AIFF ; 25 Mo max ;
+format vérifié par les premiers octets), les autres écoutent (lecture continue, plages d'octets), likent (un like par
+compte) et commentent. Signalements, masquage au seuil, file de modération et suppression comme le forum (types `live`
+et `live_comment` dans l'écran Admin). Réglages admin : `livesMode` (ouvert / lecture seule / fermé), `livesPerDay`.
+
+Fichiers : bucket Cloud Storage. **Sans bucket, les fichiers sont gardés en mémoire et perdus au redémarrage.** Cloud Shell :
+```bash
+gcloud storage buckets create gs://machine-live-school-lives --location=europe-west1 --uniform-bucket-level-access
+gcloud storage buckets add-iam-policy-binding gs://machine-live-school-lives \
+  --member=serviceAccount:234303726601-compute@developer.gserviceaccount.com --role=roles/storage.objectAdmin
+gcloud run services update livescool --region=europe-west1 --update-env-vars=LIVES_BUCKET=machine-live-school-lives
+```
+Le bucket reste privé : l'audio est servi par le serveur (`GET /v1/lives/:id/audio`). Fiches : collections Firestore
+`lives`, `live_likes`, `live_comments`.

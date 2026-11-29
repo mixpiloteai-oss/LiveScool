@@ -19,12 +19,34 @@ class ApiHttp(
 ) {
     val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
 
+    /** Adresse complète d'une ressource du serveur (ex. lecture d'un fichier audio). */
+    fun url(path: String): String = baseUrl.trimEnd('/') + path
+
     suspend fun <T> call(
         method: String,
         path: String,
         body: String?,
         serializer: KSerializer<T>,
         headers: Map<String, String> = emptyMap(),
+    ): AppResult<T> = send(method, path, body?.toByteArray(), "application/json; charset=utf-8", serializer, headers)
+
+    /** Envoi d'un fichier brut (ex. audio d'un live), réponse JSON. */
+    suspend fun <T> upload(
+        path: String,
+        bytes: ByteArray,
+        contentType: String,
+        serializer: KSerializer<T>,
+        headers: Map<String, String> = emptyMap(),
+    ): AppResult<T> = send("POST", path, bytes, contentType, serializer, headers, readTimeout = 180_000)
+
+    private suspend fun <T> send(
+        method: String,
+        path: String,
+        body: ByteArray?,
+        contentType: String,
+        serializer: KSerializer<T>,
+        headers: Map<String, String>,
+        readTimeout: Int = readTimeoutMs,
     ): AppResult<T> = withContext(Dispatchers.IO) {
         val connection = try {
             URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection
@@ -34,13 +56,14 @@ class ApiHttp(
         try {
             connection.requestMethod = method
             connection.connectTimeout = connectTimeoutMs
-            connection.readTimeout = readTimeoutMs
+            connection.readTimeout = readTimeout
             connection.setRequestProperty("Accept", "application/json")
             headers.forEach { (k, v) -> connection.setRequestProperty(k, v) }
             if (body != null) {
                 connection.doOutput = true
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                connection.outputStream.use { it.write(body.toByteArray()) }
+                connection.setRequestProperty("Content-Type", contentType)
+                connection.setFixedLengthStreamingMode(body.size)
+                connection.outputStream.use { it.write(body) }
             }
             val code = connection.responseCode
             val text = (if (code in 200..299) connection.inputStream else connection.errorStream)

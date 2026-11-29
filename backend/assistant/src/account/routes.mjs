@@ -20,7 +20,7 @@ export const bearer = (req) => {
  * - PUT  /v1/sync/progress            (Bearer) { machineId, data }
  * Retourne false si le chemin n'est pas concerné.
  */
-export async function handleAccount({ req, path, url, accounts, account, forum, limiter, ip, send, error, log }) {
+export async function handleAccount({ req, path, url, accounts, account, forum, lives = null, limiter, ip, send, error, log }) {
   if (!path.startsWith('/v1/account/') && path !== '/v1/sync/progress') return false;
   if (!accounts) { error(503, 'accounts_disabled', 'Comptes non configurés sur ce serveur.'); return true; }
   if (!limiter(ip)) { error(429, 'rate_limited', 'Trop de demandes : réessaie dans quelques minutes.'); return true; }
@@ -46,7 +46,12 @@ export async function handleAccount({ req, path, url, accounts, account, forum, 
       }
       case 'POST /v1/account/delete': {
         if (!needAccount()) break;
-        const b = await body(); if (b) reply(await accounts.remove(account, b, forum?.hashOf?.(`acct:${account.id}`))); break;
+        const b = await body();
+        if (!b) break;
+        const r = await accounts.remove(account, b, forum?.hashOf?.(`acct:${account.id}`));
+        if (r.ok && lives && forum?.hashOf) await lives.removeAccountContent(account.id, forum.hashOf(`acct:${account.id}`));
+        reply(r);
+        break;
       }
       case 'GET /v1/sync/progress': if (needAccount()) reply(await accounts.getProgress(account, url.searchParams.get('machineId'))); break;
       case 'PUT /v1/sync/progress': {

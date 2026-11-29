@@ -17,6 +17,10 @@ import com.livemachine.academy.data.repository.CourseRepository
 import com.livemachine.academy.data.repository.ProgressRepository
 import com.livemachine.academy.data.repository.SettingsRepository
 import com.livemachine.academy.data.services.MusicAssistant
+import com.livemachine.academy.data.services.AudioAnalyzer
+import com.livemachine.academy.data.services.UnavailableAudioAnalyzer
+import com.livemachine.academy.data.audio.HttpAudioAnalysisClient
+import com.livemachine.academy.data.lives.LivesClient
 import com.livemachine.academy.data.services.UnavailableMusicAssistant
 import com.livemachine.academy.data.sync.LocalOnlyProgressSync
 import com.livemachine.academy.data.sync.ProgressSync
@@ -52,6 +56,9 @@ class DesktopContainer {
     val admin: AdminClient? = if (online) AdminClient(api, accounts) else null
     val assistant: MusicAssistant = if (online) HttpAssistantClient(DesktopConfig.ASSISTANT_URL, installId = { installId.get() }) else UnavailableMusicAssistant()
     val assistantHistory = AssistantHistoryRepository(DesktopPaths.store("assistant_history"))
+    val audioAnalyzer: AudioAnalyzer = if (online) HttpAudioAnalysisClient(DesktopConfig.ASSISTANT_URL, installId = { installId.get() }) else UnavailableAudioAnalyzer()
+    val lives: LivesClient? = if (online) LivesClient(api, accounts) else null
+    val photoStore = DesktopPaths.store("machine_photo")
 
     init {
         scope.launch {

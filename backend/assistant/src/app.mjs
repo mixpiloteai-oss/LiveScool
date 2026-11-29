@@ -8,6 +8,8 @@ import { handleForum } from './forum/routes.mjs';
 import { bearer, handleAccount } from './account/routes.mjs';
 import { handleAdmin } from './admin/routes.mjs';
 import { createSettings } from './admin/settings.mjs';
+import { handleLives } from './lives/routes.mjs';
+import { LIVE_LIMITS } from './lives/lives.mjs';
 
 export const AUDIO_BODY_MAX_BYTES = 6 * 1024 * 1024;
 
@@ -72,6 +74,10 @@ export function createHandler({
   db = null,
   settings = createSettings({ db: null }),
   adminRateLimiter = createRateLimiter({ max: 300 }),
+  lives = null,
+  livesRateLimiter = createRateLimiter({ max: 300 }),
+  liveUploadLimiter = createRateLimiter({ max: 6, windowMs: 60 * 60 * 1000 }),
+  liveMaxBytes = LIVE_LIMITS.maxBytes,
   log = console,
 }) {
   return async (req, res) => {
@@ -88,19 +94,22 @@ export function createHandler({
 
     if (req.method === 'GET' && path === '/health') {
       return send(200, {
-        ok: true, provider: provider.name, configured: provider.configured !== false, forum: forum?.storeName ?? 'off', accounts: accounts ? 'on' : 'off',
+        ok: true, provider: provider.name, configured: provider.configured !== false, forum: forum?.storeName ?? 'off', accounts: accounts ? 'on' : 'off', lives: lives ? 'on' : 'off',
       });
     }
     const clientIp = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
-    const social = path.startsWith('/v1/forum/') || path.startsWith('/v1/account/') || path.startsWith('/v1/admin/') || path === '/v1/sync/progress';
+    const social = path.startsWith('/v1/forum/') || path.startsWith('/v1/account/') || path.startsWith('/v1/admin/') || path.startsWith('/v1/lives') || path === '/v1/sync/progress';
     let account = null;
     if (social && accounts && bearer(req)) {
       try { account = await accounts.authenticate(bearer(req)); } catch (e) { log.warn?.(`auth: ${e.message}`); }
     }
     if (await handleAdmin({
-      req, path, url, account, accounts, forum, settings, db, limiter: adminRateLimiter, ip: clientIp, send, error, log,
+      req, path, url, account, accounts, forum, lives, settings, db, limiter: adminRateLimiter, ip: clientIp, send, error, log,
     })) return;
-    if (await handleAccount({ req, path, url, accounts, account, forum, limiter: accountRateLimiter, ip: clientIp, send, error, log })) return;
+    if (await handleLives({
+      req, res, path, url, account, lives, limiter: livesRateLimiter, uploadLimiter: liveUploadLimiter, ip: clientIp, send, error, log, maxBytes: liveMaxBytes,
+    })) return;
+    if (await handleAccount({ req, path, url, accounts, account, forum, lives, limiter: accountRateLimiter, ip: clientIp, send, error, log })) return;
     if (await handleForum({
       req, path, url, installId, validInstall, forum, adminKey: forumAdminKey, limiter: forumRateLimiter, ip: clientIp, send, error, log,
       account, accountsEnabled: !!accounts,

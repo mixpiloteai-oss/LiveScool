@@ -54,7 +54,7 @@ test('admin : rôle par e-mail serveur, réglages, annonce, modes du forum', asy
     assert.equal(stats.json.accounts, 2);
 
     assert.equal((await call('PUT', '/v1/admin/settings', { announcement: 'Nouveau cours DFAM !', forumMode: 'readonly' }, admin.token)).status, 200);
-    assert.deepEqual((await call('GET', '/v1/config')).json, { announcement: 'Nouveau cours DFAM !', forumMode: 'readonly' });
+    assert.deepEqual((await call('GET', '/v1/config')).json, { announcement: 'Nouveau cours DFAM !', forumMode: 'readonly', livesMode: 'open' });
     const topic = { machineId: 'moog-dfam', title: 'Kick tribe', body: 'Question' };
     assert.equal((await call('POST', '/v1/forum/topics', topic, user.token)).json.error.code, 'forum_readonly');
     assert.equal((await call('POST', '/v1/forum/topics', topic, admin.token)).status, 200); // l'admin peut annoncer

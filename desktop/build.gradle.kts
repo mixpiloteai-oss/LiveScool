@@ -66,6 +66,11 @@ kotlin {
             "com/livemachine/academy/data/commerce/InstallIdRepository.kt",
             "com/livemachine/academy/data/services/**",
             "com/livemachine/academy/data/audio/AudioAnalysisModels.kt",
+            "com/livemachine/academy/data/audio/AudioClip.kt",
+            "com/livemachine/academy/data/audio/WavCodec.kt",
+            "com/livemachine/academy/data/audio/HttpAudioAnalysisClient.kt",
+            "com/livemachine/academy/domain/audio/**",
+            "com/livemachine/academy/data/lives/**",
             "com/livemachine/academy/ui/theme/**",
             "com/livemachine/academy/ui/components/Components.kt",
             "com/livemachine/academy/ui/components/MachineArt.kt",
@@ -103,6 +108,13 @@ compose.desktop {
             }
             macOS {
                 bundleID = "com.livemachine.academy.desktop"
+                // Le micro sert uniquement à l'analyse audio, après un clic sur « Enregistrer ».
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>NSMicrophoneUsageDescription</key>
+                        <string>Le micro sert uniquement à enregistrer un extrait pour l'analyse audio, quand tu cliques sur « Enregistrer ».</string>
+                    """.trimIndent()
+                }
                 iconFile.set(project.file("icons/icon.icns"))
             }
             linux {

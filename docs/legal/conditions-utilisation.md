@@ -30,6 +30,10 @@ Tu dois avoir au moins 15 ans ou l'accord d'un parent pour créer un compte. Gar
 
 Tu restes responsable de ce que tu publies. Interdits : insultes, propos haineux ou discriminatoires, harcèlement, contenu illégal ou sexuel, liens, publicité, données personnelles (les tiennes ou celles des autres). Un message signalé par 3 personnes est masqué automatiquement ; l'éditeur peut supprimer tout message ou limiter l'accès au forum sans préavis. Les conseils des membres ne sont pas vérifiés : le cours et le manuel officiel font foi.
 
+## Lives partagés
+
+Tu ne publies que ta propre musique ou une musique dont tu as les droits (pas de morceaux d'autres artistes sans leur accord). Tu restes responsable de ce que tu publies et tu nous autorises à l'héberger et à le diffuser dans l'app tant qu'il est en ligne. Interdits : contenus illégaux, haineux, à caractère sexuel ou publicitaires. Un live signalé par plusieurs personnes est masqué automatiquement ; l'éditeur peut supprimer tout live ou commentaire.
+
 ## Usage acceptable
 
 Il est interdit de contourner les quotas, d'automatiser des requêtes, de revendre l'accès ou de tenter d'accéder aux données d'autres utilisateurs. En cas d'abus, l'accès aux fonctions en ligne peut être limité.
