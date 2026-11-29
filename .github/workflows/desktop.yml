@@ -34,7 +34,7 @@ jobs:
             label: windows
           - os: macos-latest
             label: mac-apple-silicon
-          - os: macos-13
+          - os: macos-15-intel
             label: mac-intel
           - os: ubuntu-latest
             label: linux
