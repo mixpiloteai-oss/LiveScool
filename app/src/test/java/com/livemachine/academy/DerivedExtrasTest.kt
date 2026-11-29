@@ -60,6 +60,22 @@ class DerivedExtrasTest {
         }
     }
 
+    /** Chaque défi est unique : dans une machine, deux styles ne reprennent jamais les mêmes leçons ; titres uniques partout. */
+    @Test
+    fun `defis uniques et personnalises par machine`() {
+        val titles = mutableSetOf<String>()
+        withCourse.forEach { m ->
+            val derived = m.challenges.filter { it.id.contains("defi-") }
+            val combos = derived.map { c -> c.steps.filter { it.startsWith("Partie ") }.map { it.substringAfter("leçon ") }.toSet() }
+            assertEquals("${m.id} : deux défis ont les mêmes leçons", combos.size, combos.toSet().size)
+            derived.forEach { c ->
+                assertTrue(c.id, titles.add(c.title))
+                assertTrue(c.id, c.goal.contains(m.name) && c.goal.contains("Contrainte"))
+                assertTrue(c.id, c.steps.first().startsWith("Structure du morceau"))
+            }
+        }
+    }
+
     @Test
     fun `styles cites sans confusion`() {
         assertTrue(MusicStyle.TRIBE.citedIn("Tribe : percussions"))
