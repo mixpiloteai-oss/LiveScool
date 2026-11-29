@@ -24,12 +24,9 @@ class HttpForumClient(
     override val available = true
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
 
-    override suspend fun topics(machineId: String, style: String?): AppResult<List<ForumTopic>> {
+    override suspend fun topics(machineId: String, style: String?): AppResult<ForumTopicList> {
         val query = "machineId=" + enc(machineId) + (style?.let { "&style=" + enc(it) } ?: "")
-        return when (val r = call("GET", "/v1/forum/topics?$query", null, ForumTopicList.serializer())) {
-            is AppResult.Success -> AppResult.Success(r.value.topics)
-            is AppResult.Failure -> r
-        }
+        return call("GET", "/v1/forum/topics?$query", null, ForumTopicList.serializer())
     }
 
     override suspend fun thread(topicId: String) = call("GET", "/v1/forum/topics/${enc(topicId)}", null, ForumThread.serializer())

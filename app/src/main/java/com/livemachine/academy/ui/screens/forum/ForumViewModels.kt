@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.livemachine.academy.data.account.AccountRepository
 import com.livemachine.academy.data.account.AccountState
+import com.livemachine.academy.data.admin.AdminClient
 import com.livemachine.academy.data.content.MachineStyles
 import com.livemachine.academy.data.forum.ForumPrefs
 import com.livemachine.academy.data.forum.ForumPrefsRepository
@@ -47,6 +48,8 @@ data class ForumListState(
     val topics: List<ForumTopic> = emptyList(),
     val style: String? = null,
     val error: String? = null,
+    /** open, readonly ou closed (réglage admin). */
+    val forumMode: String = "open",
     val composing: Boolean = false,
     val draftTitle: String = "",
     val draftBody: String = "",
@@ -68,6 +71,8 @@ class ForumViewModel(
     val pseudo: StateFlow<String?> = accounts.state
         .map { (it as? AccountState.SignedIn)?.displayName }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val isAdmin: StateFlow<Boolean> = accounts.state.map { (it as? AccountState.SignedIn)?.isAdmin == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val machine: StateFlow<MachineProfile> = settingsRepository.settings
         .map { course.machine(it.selectedMachineId) }
@@ -94,7 +99,7 @@ class ForumViewModel(
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             when (val r = forum.topics(machine.value.id, _state.value.style)) {
-                is AppResult.Success -> _state.update { it.copy(loading = false, topics = r.value) }
+                is AppResult.Success -> _state.update { it.copy(loading = false, topics = r.value.topics, forumMode = r.value.forumMode) }
                 is AppResult.Failure -> _state.update { it.copy(loading = false, error = forumMessage(r.error)) }
             }
         }
@@ -154,10 +159,13 @@ class ForumTopicViewModel(
     private val forum: ForumService,
     private val prefsRepository: ForumPrefsRepository,
     accounts: AccountRepository,
+    private val admin: AdminClient?,
 ) : ViewModel() {
     val pseudo: StateFlow<String?> = accounts.state
         .map { (it as? AccountState.SignedIn)?.displayName }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val isAdmin: StateFlow<Boolean> = accounts.state.map { (it as? AccountState.SignedIn)?.isAdmin == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     private val topicId = savedStateHandle.toRoute<ForumTopicRoute>().topicId
     val prefs: StateFlow<ForumPrefs> = prefsRepository.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, ForumPrefs())
     private val _state = MutableStateFlow(ForumThreadState())
@@ -208,7 +216,21 @@ class ForumTopicViewModel(
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
+    /** Action d'administration ([kind] topic/reply ; [action] delete, pin, unpin, lock, unlock), puis rechargement. */
+    fun moderate(kind: String, id: String, action: String) {
+        val client = admin ?: return
+        viewModelScope.launch {
+            when (val r = client.moderate(kind, id, action)) {
+                is AppResult.Success -> {
+                    _state.update { it.copy(notice = "Action d'administration effectuée.") }
+                    refresh()
+                }
+                is AppResult.Failure -> _state.update { it.copy(notice = forumMessage(r.error)) }
+            }
+        }
+    }
+
     companion object {
-        val Factory = appViewModelFactory { c, handle -> ForumTopicViewModel(handle, c.forumService, c.forumPrefsRepository, c.accountRepository) }
+        val Factory = appViewModelFactory { c, handle -> ForumTopicViewModel(handle, c.forumService, c.forumPrefsRepository, c.accountRepository, c.adminClient) }
     }
 }

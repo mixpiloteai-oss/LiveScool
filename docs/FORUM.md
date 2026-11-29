@@ -72,3 +72,25 @@ Sans ces réglages, tout marche sauf « Mot de passe oublié » (message « pas 
 Console › Firestore : dans `accounts`, trouver le document dont le champ `email` est le sien (noter son id), puis supprimer
 ce document, le document de `account_emails` et celui de `account_pseudos` dont `accountId` vaut cet id.
 La personne peut alors se réinscrire avec le même e-mail et le même pseudo (sa progression locale n'est pas touchée).
+
+# Mode admin (v2.20.0)
+
+Le rôle admin est décidé **par le serveur** : un compte est admin si son e-mail est listé dans `ADMIN_EMAILS`
+(variable Cloud Run, plusieurs e-mails séparés par des virgules). Aucune clé dans l'app. Activer :
+```bash
+gcloud run services update livescool --region=europe-west1 --update-env-vars=ADMIN_EMAILS=ton.email@gmail.com
+```
+Puis dans l'app : Mon compte → se déconnecter / se reconnecter (ou redémarrer l'app) → bouton « Mode admin » et raccourci
+« Administration » sur l'accueil.
+
+- **Tableau de bord** : nombre de comptes, sujets, réponses, messages à modérer.
+- **Réglages** (document Firestore `config/app`, pris en compte sous 30 s) : annonce affichée sur l'accueil de tous,
+  mode du forum (ouvert / lecture seule / fermé), sujets et réponses par jour et par membre, seuil de masquage
+  automatique, mots interdits ajoutés au filtre.
+- **Modération** : messages signalés (même une seule fois) et masqués ; Supprimer, Garder (retire de la file), Rétablir.
+- **Utilisateurs** : recherche par e-mail exact ou pseudo ; Suspendre (ne peut plus écrire) / Réactiver. Un admin ne peut pas être suspendu.
+- **Dans le forum** : l'admin voit sur chaque sujet Épingler / Verrouiller / Supprimer et sur chaque réponse Supprimer ;
+  il peut écrire même en lecture seule et répondre dans un sujet verrouillé.
+
+API : `GET /v1/config` (public), `/v1/admin/{stats,settings,flagged,moderate,users,users/ban}` (Bearer d'un compte admin).
+Les anciennes routes `/v1/forum/admin/*` avec `X-LMA-Admin` restent utilisables depuis Cloud Shell.

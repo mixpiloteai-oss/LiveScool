@@ -10,6 +10,7 @@ import { metadataProjectId, metadataTokenSource } from './forum/store.mjs';
 import { createFirestoreDb, createMemoryDb, forumStoreOn } from './db.mjs';
 import { createAccounts } from './account/accounts.mjs';
 import { createBrevoMailer } from './account/mailer.mjs';
+import { createSettings } from './admin/settings.mjs';
 
 // Variables (toutes côté serveur, jamais dans l'app) :
 //   ANTHROPIC_API_KEY, ASSISTANT_PROVIDER, ASSISTANT_MODEL, ASSISTANT_EFFORT, PORT
@@ -21,7 +22,7 @@ import { createBrevoMailer } from './account/mailer.mjs';
 //   FORUM_STORE = firestore | memory | off (défaut memory) ; FORUM_PROJECT_ID (sinon projet Cloud Run),
 //   FORUM_DATABASE (défaut « (default) »), FORUM_ADMIN_KEY (modération), FORUM_SALT (empreinte des appareils)
 //   Comptes (même base que le forum) : ACCOUNTS=off pour les couper ; BREVO_API_KEY + MAIL_FROM (+ MAIL_FROM_NAME)
-//   pour les e-mails « mot de passe oublié »
+//   pour les e-mails « mot de passe oublié » ; ADMIN_EMAILS (e-mails des comptes admin, séparés par des virgules)
 const env = process.env;
 const provider = await createProvider(env.ASSISTANT_PROVIDER || 'anthropic', env);
 if (provider.configured === false) {
@@ -59,19 +60,22 @@ if (forumMode === 'firestore') {
   console.warn('Forum et comptes en mémoire : tout est perdu au redémarrage (FORUM_STORE=firestore en production).');
   db = createMemoryDb();
 }
+const settings = createSettings({ db });
 if (db) {
   const forumStore = forumStoreOn(db);
-  forum = createForum({ store: forumStore, salt: env.FORUM_SALT || 'lma-forum' });
+  forum = createForum({ store: forumStore, salt: env.FORUM_SALT || 'lma-forum', settings: () => settings.get() });
   if (env.ACCOUNTS !== 'off') {
     const mailer = env.BREVO_API_KEY && env.MAIL_FROM
       ? createBrevoMailer({ apiKey: env.BREVO_API_KEY, from: env.MAIL_FROM, fromName: env.MAIL_FROM_NAME || 'Live Machine Academy' })
       : null;
     if (!mailer) console.warn('BREVO_API_KEY/MAIL_FROM absents : « mot de passe oublié » indisponible.');
-    accounts = createAccounts({ db, mailer, forumStore });
+    const adminEmails = (env.ADMIN_EMAILS || '').split(',').map((e) => e.trim()).filter(Boolean);
+    if (!adminEmails.length) console.warn('ADMIN_EMAILS vide : aucun compte admin.');
+    accounts = createAccounts({ db, mailer, forumStore, adminEmails });
   }
 }
 
 const port = Number(env.PORT || 8080);
-createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null, accounts })).listen(port, () => {
+createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null, accounts, db, settings })).listen(port, () => {
   console.log(`Live Machine Academy : port ${port}, IA ${provider.name}, offres ${commerce ? 'actives' : 'désactivées'}, forum ${forum?.storeName ?? 'off'}, comptes ${accounts ? 'actifs' : 'off'}`);
 });

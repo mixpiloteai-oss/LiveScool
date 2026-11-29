@@ -21,6 +21,7 @@ export function createMemoryForumStore() {
     getReply: async (id) => copy(replies.get(id)),
     putReply: async (r) => { replies.set(r.id, copy(r)); },
     listHidden: async () => [...topics.values(), ...replies.values()].filter((x) => x.hidden && !x.deleted).map(copy),
+    listFlagged: async () => [...topics.values(), ...replies.values()].filter((x) => (x.hidden || x.flagged) && !x.deleted).map(copy),
   };
 }
 
@@ -107,6 +108,10 @@ export function createFirestoreForumStore({ projectId, database = '(default)', t
     listHidden: async () => [
       ...(await where('forum_topics', 'hidden', 'EQUAL', true, 200)),
       ...(await where('forum_replies', 'hidden', 'EQUAL', true, 200)),
+    ].filter((x) => !x.deleted),
+    listFlagged: async () => [
+      ...(await where('forum_topics', 'flagged', true, 200)),
+      ...(await where('forum_replies', 'flagged', true, 200)),
     ].filter((x) => !x.deleted),
   };
 }

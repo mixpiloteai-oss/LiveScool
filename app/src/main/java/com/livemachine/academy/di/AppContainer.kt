@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.livemachine.academy.BuildConfig
 import com.livemachine.academy.data.account.AccountRepository
+import com.livemachine.academy.data.admin.AdminClient
 import com.livemachine.academy.data.account.RemoteAccountRepository
 import com.livemachine.academy.data.net.ApiHttp
 import com.livemachine.academy.data.sync.ProgressSyncManager
@@ -97,6 +98,9 @@ class AppContainer(context: Context) {
     val progressSync: ProgressSync =
         if (assistantConfigured) RemoteProgressSync(api, accountRepository) else LocalOnlyProgressSync()
     val progressSyncManager = ProgressSyncManager(progressSync, progressRepository, MachineCatalog.all.map { it.id })
+
+    /** Administration (écran visible seulement pour un compte admin ; droits vérifiés par le serveur). */
+    val adminClient: AdminClient? = if (assistantConfigured) AdminClient(api, accountRepository) else null
     val audioAnalyzer: AudioAnalyzer =
         if (assistantConfigured) HttpAudioAnalysisClient(BuildConfig.ASSISTANT_URL, installId = installId) else UnavailableAudioAnalyzer()
     val audioDecoder = AudioDecoder(appContext)

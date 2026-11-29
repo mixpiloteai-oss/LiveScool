@@ -157,6 +157,7 @@ class AccountViewModel(
 fun AccountScreen(
     onBack: () -> Unit,
     onOpenLegal: (String) -> Unit = {},
+    onOpenAdmin: () -> Unit = {},
     viewModel: AccountViewModel = viewModel(factory = AccountViewModel.Factory),
 ) {
     val account by viewModel.account.collectAsStateWithLifecycle()
@@ -172,7 +173,7 @@ fun AccountScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (val a = account) {
-                is AccountState.SignedIn -> SignedIn(a, state, viewModel)
+                is AccountState.SignedIn -> SignedIn(a, state, viewModel, onOpenAdmin)
                 AccountState.Guest -> Guest(state, viewModel, onOpenLegal)
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
@@ -245,7 +246,7 @@ private fun Guest(state: AccountUiState, vm: AccountViewModel, onOpenLegal: (Str
 }
 
 @Composable
-private fun SignedIn(a: AccountState.SignedIn, state: AccountUiState, vm: AccountViewModel) {
+private fun SignedIn(a: AccountState.SignedIn, state: AccountUiState, vm: AccountViewModel, onOpenAdmin: () -> Unit) {
     var changing by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var old by rememberSaveable { mutableStateOf("") }
@@ -254,6 +255,13 @@ private fun SignedIn(a: AccountState.SignedIn, state: AccountUiState, vm: Accoun
     SectionCard {
         Text(a.displayName ?: "", style = MaterialTheme.typography.titleLarge)
         Text(a.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (a.banned) {
+            Text("Compte suspendu : tu ne peux plus écrire sur le forum.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (a.isAdmin) {
+            Spacer(Modifier.height(6.dp))
+            Button(onClick = onOpenAdmin) { Text("Mode admin") }
+        }
         Spacer(Modifier.height(10.dp))
         Text(
             "Ta progression (leçons, quiz, exercices, défis) est copiée sur ton compte et fusionnée avec celle de tes autres téléphones : " +

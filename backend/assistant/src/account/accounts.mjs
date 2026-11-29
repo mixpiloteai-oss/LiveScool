@@ -55,10 +55,14 @@ export function emailError(email) {
  *
  * Collections : accounts, account_emails, account_pseudos, account_sessions, account_resets, account_progress.
  */
-export function createAccounts({ db, mailer = null, forumStore = null, now = () => Date.now(), limits = ACCOUNT_LIMITS }) {
+export function createAccounts({
+  db, mailer = null, forumStore = null, now = () => Date.now(), limits = ACCOUNT_LIMITS, adminEmails = [],
+}) {
+  const admins = new Set(adminEmails.map(normalizeEmail).filter(Boolean));
+  const isAdmin = (a) => admins.has(a.email);
   const failures = new Map();
   const fail = (status, code, message) => ({ ok: false, status, code, message });
-  const publicAccount = (a) => ({ id: a.id, email: a.email, pseudo: a.pseudo, createdAt: a.createdAt });
+  const publicAccount = (a) => ({ id: a.id, email: a.email, pseudo: a.pseudo, createdAt: a.createdAt, admin: isAdmin(a), banned: !!a.banned });
 
   async function newSession(accountId) {
     const token = randomBytes(32).toString('base64url');
@@ -82,7 +86,7 @@ export function createAccounts({ db, mailer = null, forumStore = null, now = () 
       const s = await db.get('account_sessions', sha(token));
       if (!s || s.expiresAt < now()) return null;
       const a = await db.get('accounts', s.accountId);
-      return a ? { id: a.id, email: a.email, pseudo: a.pseudo } : null;
+      return a ? { id: a.id, email: a.email, pseudo: a.pseudo, admin: isAdmin(a), banned: !!a.banned } : null;
     },
 
     async register(input) {
@@ -186,6 +190,37 @@ export function createAccounts({ db, mailer = null, forumStore = null, now = () 
       await db.del('accounts', account.id);
       if (forumStore?.anonymize && forumHash) await forumStore.anonymize(forumHash);
       return { ok: true, value: { deleted: true } };
+    },
+
+    // ---- Administration ----
+    /** Recherche exacte par e-mail ou par pseudo (mêmes règles d'équivalence que l'unicité). */
+    async findUsers(q) {
+      const query = String(q ?? '').trim();
+      if (query.length < 2) return fail(422, 'invalid', 'Tape au moins 2 caractères.');
+      const ids = new Set();
+      const byEmail = await db.get('account_emails', sha(normalizeEmail(query)));
+      if (byEmail) ids.add(byEmail.accountId);
+      const byPseudo = await db.get('account_pseudos', pseudoKey(query));
+      if (byPseudo) ids.add(byPseudo.accountId);
+      const users = [];
+      for (const id of ids) {
+        const a = await db.get('accounts', id);
+        if (a) users.push(publicAccount(a));
+      }
+      return { ok: true, value: { users } };
+    },
+
+    /** Suspension : le compte reste mais ne peut plus écrire sur le forum. Un admin ne peut pas être suspendu. */
+    async setBanned(accountId, banned) {
+      const a = await db.get('accounts', String(accountId ?? ''));
+      if (!a) return fail(404, 'not_found', 'Compte introuvable.');
+      if (isAdmin(a)) return fail(422, 'invalid', 'Un compte admin ne peut pas être suspendu.');
+      await db.put('accounts', a.id, { ...a, banned: !!banned });
+      return { ok: true, value: { account: publicAccount({ ...a, banned: !!banned }) } };
+    },
+
+    async countAccounts() {
+      return db.count ? db.count('accounts') : null;
     },
 
     // ---- Copie de la progression (une entrée par machine) ----

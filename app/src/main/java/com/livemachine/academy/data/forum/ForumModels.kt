@@ -17,6 +17,8 @@ data class ForumTopic(
     val replyCount: Int = 0,
     /** Message écrit depuis cet appareil (calculé par le serveur ; on ne peut pas le signaler). */
     val mine: Boolean = false,
+    val pinned: Boolean = false,
+    val locked: Boolean = false,
 )
 
 @Serializable
@@ -29,7 +31,7 @@ data class ForumReply(
     val mine: Boolean = false,
 )
 
-@Serializable data class ForumTopicList(val topics: List<ForumTopic> = emptyList())
+@Serializable data class ForumTopicList(val topics: List<ForumTopic> = emptyList(), val forumMode: String = "open")
 @Serializable data class ForumThread(val topic: ForumTopic, val replies: List<ForumReply> = emptyList())
 @Serializable internal data class ForumTopicCreated(val topic: ForumTopic)
 @Serializable internal data class ForumReplyCreated(val reply: ForumReply)
@@ -44,7 +46,7 @@ data class NewTopicRequest(val machineId: String, val style: String? = null, val
 /** Accès au forum communautaire (réseau). Toutes les opérations renvoient un [AppResult]. */
 interface ForumService {
     val available: Boolean
-    suspend fun topics(machineId: String, style: String? = null): AppResult<List<ForumTopic>>
+    suspend fun topics(machineId: String, style: String? = null): AppResult<ForumTopicList>
     suspend fun thread(topicId: String): AppResult<ForumThread>
     suspend fun createTopic(request: NewTopicRequest): AppResult<ForumTopic>
     suspend fun reply(topicId: String, request: NewReplyRequest): AppResult<ForumReply>

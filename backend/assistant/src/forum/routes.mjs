@@ -56,17 +56,19 @@ export async function handleForum({
   const who = account ? `acct:${account.id}` : installId;
   const writing = req.method === 'POST' && !isAdmin;
   if (writing && accountsEnabled && !account) { error(401, 'login_required', 'Connecte-toi à ton compte pour écrire sur le forum.'); return true; }
+  if (writing && account?.banned) { error(403, 'account_banned', 'Ton compte est suspendu : tu ne peux plus écrire sur le forum.'); return true; }
+  const opts = { admin: !!account?.admin };
   const withAuthor = (b) => (account ? { ...b, author: account.pseudo } : b);
 
   try {
     if (req.method === 'GET' && sub === '/topics') {
       reply(await forum.list(who, url.searchParams.get('machineId'), url.searchParams.get('style') || null));
     } else if (req.method === 'POST' && sub === '/topics') {
-      const b = await body(); if (b) reply(await forum.createTopic(who, withAuthor(b)));
+      const b = await body(); if (b) reply(await forum.createTopic(who, withAuthor(b), opts));
     } else if (req.method === 'GET' && topicMatch && !topicMatch[2]) {
-      reply(await forum.get(who, topicMatch[1]));
+      reply(await forum.get(who, topicMatch[1], opts));
     } else if (req.method === 'POST' && topicMatch && topicMatch[2]) {
-      const b = await body(); if (b) reply(await forum.reply(who, topicMatch[1], withAuthor(b)));
+      const b = await body(); if (b) reply(await forum.reply(who, topicMatch[1], withAuthor(b), opts));
     } else if (req.method === 'POST' && sub === '/report') {
       const b = await body(); if (b) reply(await forum.report(who, b.kind, String(b.id ?? '')));
     } else if (req.method === 'GET' && sub === '/admin/hidden') {

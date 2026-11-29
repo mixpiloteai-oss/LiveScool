@@ -62,6 +62,7 @@ fun ForumScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
     val pseudo by viewModel.pseudo.collectAsStateWithLifecycle()
+    val isAdmin by viewModel.isAdmin.collectAsStateWithLifecycle()
     val now = remember(state.topics) { System.currentTimeMillis() }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -90,8 +91,21 @@ fun ForumScreen(
                     }
                 }
             }
+            if (state.forumMode == "readonly") {
+                item {
+                    Text(
+                        "Forum en lecture seule pour le moment" + if (isAdmin) " (tu peux écrire : admin)." else ".",
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
+            }
             item {
-                if (pseudo == null) {
+                if (state.forumMode == "readonly" && !isAdmin) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(Modifier.weight(1f))
+                        IconButton(onClick = viewModel::refresh) { Icon(Icons.Outlined.Refresh, contentDescription = "Actualiser") }
+                    }
+                } else if (pseudo == null) {
                     LoginCard(onOpenAccount)
                 } else if (!prefs.rulesAccepted) {
                     CharterCard(viewModel::acceptRules)
@@ -149,7 +163,7 @@ fun ForumScreen(
                 }
                 else -> items(state.topics, key = { it.id }) { t ->
                     SectionCard(onClick = { onOpenTopic(t.id) }) {
-                        t.style?.let { Eyebrow(it, color = MaterialTheme.colorScheme.secondary) }
+                        Badges(t.pinned, t.locked, t.style)
                         Text(t.title, style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(4.dp))
                         Text(t.body, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -175,6 +189,7 @@ fun ForumTopicScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
     val pseudo by viewModel.pseudo.collectAsStateWithLifecycle()
+    val isAdmin by viewModel.isAdmin.collectAsStateWithLifecycle()
     val now = remember(state.replies, state.topic) { System.currentTimeMillis() }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -197,12 +212,21 @@ fun ForumTopicScreen(
                 else -> {
                     item {
                         SectionCard {
-                            topic.style?.let { Eyebrow(it, color = MaterialTheme.colorScheme.secondary) }
+                            Badges(topic.pinned, topic.locked, topic.style)
                             Text(topic.title, style = MaterialTheme.typography.titleLarge)
                             Spacer(Modifier.height(6.dp))
                             Text(topic.body, style = MaterialTheme.typography.bodyLarge)
                             Spacer(Modifier.height(8.dp))
                             Meta(topic.author, ForumRules.ago(topic.createdAt, now), mine = topic.mine) { viewModel.report(TOPIC, topic.id) }
+                            if (isAdmin) {
+                                AdminActions(
+                                    listOf(
+                                        (if (topic.pinned) "unpin" else "pin") to (if (topic.pinned) "Désépingler" else "Épingler"),
+                                        (if (topic.locked) "unlock" else "lock") to (if (topic.locked) "Déverrouiller" else "Verrouiller"),
+                                        "delete" to "Supprimer",
+                                    ),
+                                ) { viewModel.moderate(TOPIC, topic.id, it) }
+                            }
                         }
                     }
                     item {
@@ -216,6 +240,7 @@ fun ForumTopicScreen(
                             Text(r.body, style = MaterialTheme.typography.bodyMedium)
                             Spacer(Modifier.height(6.dp))
                             Meta(r.author, ForumRules.ago(r.createdAt, now), mine = r.mine) { viewModel.report(REPLY, r.id) }
+                            if (isAdmin) AdminActions(listOf("delete" to "Supprimer")) { viewModel.moderate(REPLY, r.id, it) }
                         }
                     }
                     state.notice?.let { n ->
@@ -236,7 +261,15 @@ fun ForumTopicScreen(
                 }
             }
         }
-        if (state.topic != null) {
+        val locked = state.topic?.locked == true && !isAdmin
+        if (locked) {
+            Text(
+                "Sujet verrouillé : plus de nouvelles réponses.",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp),
+            )
+        } else if (state.topic != null) {
             if (pseudo == null) {
                 Column(Modifier.padding(12.dp)) { LoginCard(onOpenAccount) }
             } else if (!prefs.rulesAccepted) {
@@ -259,6 +292,28 @@ fun ForumTopicScreen(
                         Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Envoyer")
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Badges(pinned: Boolean, locked: Boolean, style: String?) {
+    val parts = listOfNotNull(if (pinned) "Épinglé" else null, if (locked) "Verrouillé" else null, style)
+    if (parts.isNotEmpty()) Eyebrow(parts.joinToString(" · "), color = MaterialTheme.colorScheme.secondary)
+}
+
+/** Boutons d'administration ; la suppression demande une confirmation. */
+@Composable
+private fun AdminActions(actions: List<Pair<String, String>>, onAction: (String) -> Unit) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Admin :", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        actions.forEach { (action, label) ->
+            if (action == "delete" && confirmDelete) {
+                TextButton(onClick = { confirmDelete = false; onAction("delete") }) { Text("Confirmer", color = MaterialTheme.colorScheme.error) }
+            } else {
+                TextButton(onClick = { if (action == "delete") confirmDelete = true else onAction(action) }) { Text(label) }
             }
         }
     }

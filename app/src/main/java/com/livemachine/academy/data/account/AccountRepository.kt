@@ -8,7 +8,14 @@ import kotlinx.coroutines.flow.flowOf
 /** État du compte. Le compte reste facultatif pour les cours : il sert au forum et à la copie de la progression. */
 sealed interface AccountState {
     data object Guest : AccountState
-    data class SignedIn(val userId: String, val displayName: String?, val email: String = "") : AccountState
+    data class SignedIn(
+        val userId: String,
+        val displayName: String?,
+        val email: String = "",
+        /** Rôle décidé par le serveur (e-mail listé dans ADMIN_EMAILS) ; revérifié à chaque appel admin. */
+        val isAdmin: Boolean = false,
+        val banned: Boolean = false,
+    ) : AccountState
 }
 
 interface AccountRepository {

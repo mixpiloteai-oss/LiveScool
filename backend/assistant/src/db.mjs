@@ -19,6 +19,7 @@ export function createMemoryDb() {
     put: async (c, id, obj) => { col(c).set(id, copy(obj)); },
     del: async (c, id) => { col(c).delete(id); },
     where: async (c, field, value) => [...col(c).values()].filter((x) => x[field] === value).map(copy),
+    count: async (c) => col(c).size,
   };
 }
 
@@ -61,6 +62,15 @@ export function createFirestoreDb({ projectId, database = '(default)', token, fe
       if (!r.ok) await fail(r, 'query');
       return ((await r.json()) ?? []).filter((x) => x.document).map((x) => firestoreCodec.fromFields(x.document.fields));
     },
+    /** Nombre de documents d'une collection (agrégation côté Firestore, sans lire les documents). */
+    async count(c) {
+      const r = await request('POST', `${base}:runAggregationQuery`, {
+        structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: c }] }, aggregations: [{ alias: 'n', count: {} }] },
+      });
+      if (!r.ok) await fail(r, 'count');
+      const rows = (await r.json()) ?? [];
+      return Number(rows[0]?.result?.aggregateFields?.n?.integerValue ?? 0);
+    },
   };
 }
 
@@ -75,6 +85,14 @@ export function forumStoreOn(db) {
     getReply: (id) => db.get('forum_replies', id),
     putReply: (r) => db.put('forum_replies', r.id, r),
     listHidden: async () => [...(await db.where('forum_topics', 'hidden', true)), ...(await db.where('forum_replies', 'hidden', true))].filter((x) => !x.deleted),
+    /** Signalés non traités + masqués (messages antérieurs au champ « flagged » compris). */
+    async listFlagged() {
+      const all = [
+        ...(await db.where('forum_topics', 'flagged', true)), ...(await db.where('forum_replies', 'flagged', true)),
+        ...(await this.listHidden()),
+      ].filter((x) => !x.deleted);
+      return [...new Map(all.map((x) => [x.id, x])).values()];
+    },
     /** Remplace le pseudo par « [compte supprimé] » sur tous les messages d'un auteur. */
     async anonymize(authorHash) {
       for (const [c, put] of [['forum_topics', 'putTopic'], ['forum_replies', 'putReply']]) {

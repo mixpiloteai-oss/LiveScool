@@ -6,6 +6,8 @@ import { GOALS, STYLES, buildAudioConversation } from './audio/advice.mjs';
 import { INSTALL_ID } from './commerce/entitlements.mjs';
 import { handleForum } from './forum/routes.mjs';
 import { bearer, handleAccount } from './account/routes.mjs';
+import { handleAdmin } from './admin/routes.mjs';
+import { createSettings } from './admin/settings.mjs';
 
 export const AUDIO_BODY_MAX_BYTES = 6 * 1024 * 1024;
 
@@ -67,6 +69,9 @@ export function createHandler({
   forumRateLimiter = createRateLimiter({ max: 120 }),
   accounts = null,
   accountRateLimiter = createRateLimiter({ max: 60 }),
+  db = null,
+  settings = createSettings({ db: null }),
+  adminRateLimiter = createRateLimiter({ max: 300 }),
   log = console,
 }) {
   return async (req, res) => {
@@ -87,11 +92,14 @@ export function createHandler({
       });
     }
     const clientIp = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
-    const social = path.startsWith('/v1/forum/') || path.startsWith('/v1/account/') || path === '/v1/sync/progress';
+    const social = path.startsWith('/v1/forum/') || path.startsWith('/v1/account/') || path.startsWith('/v1/admin/') || path === '/v1/sync/progress';
     let account = null;
     if (social && accounts && bearer(req)) {
       try { account = await accounts.authenticate(bearer(req)); } catch (e) { log.warn?.(`auth: ${e.message}`); }
     }
+    if (await handleAdmin({
+      req, path, url, account, accounts, forum, settings, db, limiter: adminRateLimiter, ip: clientIp, send, error, log,
+    })) return;
     if (await handleAccount({ req, path, url, accounts, account, forum, limiter: accountRateLimiter, ip: clientIp, send, error, log })) return;
     if (await handleForum({
       req, path, url, installId, validInstall, forum, adminKey: forumAdminKey, limiter: forumRateLimiter, ip: clientIp, send, error, log,

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.GraphicEq
@@ -60,10 +61,14 @@ fun HomeScreen(
     onOpenAudio: () -> Unit = {},
     onOpenForum: () -> Unit = {},
     onOpenAccount: () -> Unit = {},
+    onOpenAdmin: () -> Unit = {},
     onOpenCatalog: () -> Unit = {},
     viewModel: OverviewViewModel = viewModel(factory = OverviewViewModel.Factory),
+    community: CommunityViewModel = viewModel(factory = CommunityViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val announcement by community.announcement.collectAsStateWithLifecycle()
+    val isAdmin by community.isAdmin.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         AppTopBar(title = "Live Machine Academy", onOpenSettings = onOpenSettings)
@@ -71,6 +76,15 @@ fun HomeScreen(
             contentPadding = ScreenPadding,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (announcement.isNotBlank()) {
+                item {
+                    SectionCard {
+                        Eyebrow("Annonce", color = MaterialTheme.colorScheme.secondary)
+                        Spacer(Modifier.height(4.dp))
+                        Text(announcement, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
             item {
                 Eyebrow("Ta machine", color = MaterialTheme.colorScheme.secondary)
                 Spacer(Modifier.height(8.dp))
@@ -155,6 +169,7 @@ fun HomeScreen(
             item { Shortcut(Icons.Outlined.GraphicEq, "Analyse audio IA", "Tempo, kick, breaks et conseils sur ton extrait", onOpenAudio) }
             item { Shortcut(Icons.Outlined.Forum, "Forum", "Échange avec la communauté ${state.machine.name}", onOpenForum) }
             item { Shortcut(Icons.Outlined.AccountCircle, "Mon compte", "Pseudo unique, progression sauvegardée sur tous tes téléphones", onOpenAccount) }
+            if (isAdmin) item { Shortcut(Icons.Outlined.AdminPanelSettings, "Administration", "Annonce, forum, modération, utilisateurs", onOpenAdmin) }
             item { Shortcut(Icons.Outlined.FitnessCenter, "Exercices", "À faire sur la vraie machine", onOpenExercises) }
             if (state.workshops.isNotEmpty()) {
                 item { Shortcut(Icons.Outlined.EmojiEvents, "Ateliers et défis", "Création guidée et défis par style", onOpenChallenges) }

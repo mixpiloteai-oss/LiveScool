@@ -36,6 +36,7 @@ import com.livemachine.academy.ui.screens.challenges.ChallengesScreen
 import com.livemachine.academy.ui.screens.exercises.ExercisesScreen
 import com.livemachine.academy.ui.screens.glossary.GlossaryScreen
 import com.livemachine.academy.ui.screens.account.AccountScreen
+import com.livemachine.academy.ui.screens.admin.AdminScreen
 import com.livemachine.academy.ui.screens.forum.ForumScreen
 import com.livemachine.academy.ui.screens.forum.ForumTopicScreen
 import com.livemachine.academy.ui.screens.home.HomeScreen
@@ -144,6 +145,7 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
                 onOpenAudio = { navController.navigate(AudioAnalysisRoute) },
                 onOpenForum = { navController.navigate(ForumRoute) },
                 onOpenAccount = { navController.navigate(AccountRoute) },
+                onOpenAdmin = { navController.navigate(AdminRoute) },
                 onOpenCatalog = { navController.navigate(CatalogRoute) },
             )
         }
@@ -155,7 +157,10 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
             ForumScreen(onBack = back, onOpenTopic = { navController.navigate(ForumTopicRoute(it)) }, onOpenAccount = { navController.navigate(AccountRoute) })
         }
         composable<ForumTopicRoute> { ForumTopicScreen(onBack = back, onOpenAccount = { navController.navigate(AccountRoute) }) }
-        composable<AccountRoute> { AccountScreen(onBack = back, onOpenLegal = { navController.navigate(LegalRoute(it)) }) }
+        composable<AccountRoute> {
+            AccountScreen(onBack = back, onOpenLegal = { navController.navigate(LegalRoute(it)) }, onOpenAdmin = { navController.navigate(AdminRoute) })
+        }
+        composable<AdminRoute> { AdminScreen(onBack = back) }
         composable<PathRoute> {
             PathScreen(
                 onOpenModule = openModule,

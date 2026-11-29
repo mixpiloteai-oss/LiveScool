@@ -2,6 +2,7 @@ package com.livemachine.academy.data.account
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.livemachine.academy.data.net.ApiHttp
@@ -12,7 +13,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 
-@Serializable data class AccountInfo(val id: String, val email: String, val pseudo: String, val createdAt: Long = 0)
+@Serializable data class AccountInfo(
+    val id: String,
+    val email: String,
+    val pseudo: String,
+    val createdAt: Long = 0,
+    val admin: Boolean = false,
+    val banned: Boolean = false,
+)
 @Serializable internal data class SessionReply(val token: String, val account: AccountInfo)
 @Serializable internal data class MeReply(val account: AccountInfo)
 @Serializable internal data class Ack(val ok: Boolean = true, val sent: Boolean = true, val deleted: Boolean = true)
@@ -37,7 +45,7 @@ class RemoteAccountRepository(
         val token = p[TOKEN]
         val id = p[ID]
         if (token.isNullOrBlank() || id.isNullOrBlank()) AccountState.Guest
-        else AccountState.SignedIn(id, p[PSEUDO], p[EMAIL].orEmpty())
+        else AccountState.SignedIn(id, p[PSEUDO], p[EMAIL].orEmpty(), p[ADMIN] ?: false, p[BANNED] ?: false)
     }
 
     override suspend fun token(): String? = dataStore.data.first()[TOKEN]
@@ -49,9 +57,11 @@ class RemoteAccountRepository(
         it[ID] = reply.account.id
         it[EMAIL] = reply.account.email
         it[PSEUDO] = reply.account.pseudo
+        it[ADMIN] = reply.account.admin
+        it[BANNED] = reply.account.banned
     }
 
-    private suspend fun clear() = dataStore.edit { it.remove(TOKEN); it.remove(ID); it.remove(EMAIL); it.remove(PSEUDO) }
+    private suspend fun clear() = dataStore.edit { it.remove(TOKEN); it.remove(ID); it.remove(EMAIL); it.remove(PSEUDO); it.remove(ADMIN); it.remove(BANNED) }
 
     private suspend fun session(path: String, body: String): AppResult<Unit> =
         when (val r = http.call("POST", path, body, SessionReply.serializer())) {
@@ -93,7 +103,12 @@ class RemoteAccountRepository(
     override suspend fun refresh() {
         val token = token() ?: return
         when (val r = http.call("GET", "/v1/account/me", null, MeReply.serializer(), auth(token))) {
-            is AppResult.Success -> dataStore.edit { it[EMAIL] = r.value.account.email; it[PSEUDO] = r.value.account.pseudo }
+            is AppResult.Success -> dataStore.edit {
+                it[EMAIL] = r.value.account.email
+                it[PSEUDO] = r.value.account.pseudo
+                it[ADMIN] = r.value.account.admin
+                it[BANNED] = r.value.account.banned
+            }
             is AppResult.Failure -> if (r.error == AppError.Unauthorized) clear()
         }
     }
@@ -111,5 +126,7 @@ class RemoteAccountRepository(
         val ID = stringPreferencesKey("account_id")
         val EMAIL = stringPreferencesKey("account_email")
         val PSEUDO = stringPreferencesKey("account_pseudo")
+        val ADMIN = booleanPreferencesKey("account_admin")
+        val BANNED = booleanPreferencesKey("account_banned")
     }
 }

@@ -28,6 +28,7 @@ object QuizKind {
 @Serializable data object AudioAnalysisRoute
 @Serializable data object ForumRoute
 @Serializable data object AccountRoute
+@Serializable data object AdminRoute
 @Serializable data class ForumTopicRoute(val topicId: String)
 @Serializable data object PremiumRoute
 
