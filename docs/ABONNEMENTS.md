@@ -58,3 +58,31 @@ Ensuite, dans l'appli : Mon compte (même e-mail que sur le site) › Premium �
 - Premium si statut `active`, `trialing` ou `past_due` et échéance non dépassée. Résilié = actif jusqu'à l'échéance.
 - `GET /v1/entitlement` avec la session du compte : l'appli reçoit Premium (quotas IA 60/jour, audio 40/mois, tous les modules).
 - `POST /v1/web/portal` : portail Stripe (résilier, changer de carte, factures).
+
+# Publicités (offre gratuite) — AdMob
+
+Une bannière AdMob s'affiche en bas des écrans des lives (liste, concours, écoute), **jamais pour Premium**, jamais dans
+les cours. Le formulaire de consentement RGPD de Google (UMP) s'affiche avant la première pub ; « Choix pub » permet de
+changer d'avis. Pas de pub dans l'app PC (AdMob n'existe que sur mobile).
+
+Par défaut les pubs sont **coupées** et, une fois activées sans identifiants, ce sont les pubs de **test** de Google (aucun revenu).
+1. Créer un compte sur admob.google.com, ajouter l'application Android « Live Machine Academy » (non publiée sur un store
+   pour l'instant), puis un bloc d'annonces **Bannière**.
+2. **Confidentialité et messages** › créer un message **RGPD** (obligatoire en Europe) et le publier.
+3. Variables de dépôt GitHub (Settings › Secrets and variables › Actions › Variables) :
+   `LMA_ADS_ENABLED` = `true`, `LMA_ADMOB_APP_ID` = `ca-app-pub-…~…`, `LMA_ADMOB_BANNER_ID` = `ca-app-pub-…/…`
+   (identifiants publics, pas des secrets). Republier l'APK.
+4. Ne jamais cliquer sur ses propres pubs (compte AdMob suspendu) : pour tester, garder `LMA_ADS_ENABLED=true` sans les
+   deux identifiants (pubs de test).
+
+Limite : tant que l'appli n'est pas publiée sur un store (Google Play en pause), AdMob peut limiter le nombre de pubs servies.
+Premium sans pub suppose que l'appli reconnaisse Premium : étape 3 de la section abonnements (clés de droits).
+
+# Concours mensuel des lives
+
+Chaque mois (heure de Paris), les 3 lives publiés dans le mois qui ont reçu le plus de likes pendant ce mois gagnent
+12, 6 et 3 mois de Premium, accordés automatiquement au compte de l'auteur à la clôture (première consultation du
+concours après la fin du mois). Anti-triche : un like par compte, like de l'auteur exclu, likes de comptes de moins de
+3 jours exclus, lives masqués/supprimés et comptes suspendus exclus. Firestore : `contest_results/<AAAA-MM>`,
+`premium_grants/<compte>`. Route publique `GET /v1/lives/contest`. Pour exclure un tricheur avant la clôture : supprimer
+son live ou suspendre son compte (écran Admin).

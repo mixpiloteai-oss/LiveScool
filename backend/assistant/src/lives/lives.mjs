@@ -40,7 +40,7 @@ export function createLives({ db, blobs, hashOf, settings = async () => ({}), no
   const publicLive = (l, liked = false, me = null) => ({
     id: l.id, machineId: l.machineId, style: l.style ?? null, title: l.title, description: l.description ?? '', author: l.author,
     createdAt: l.createdAt, likeCount: l.likeCount ?? 0, commentCount: l.commentCount ?? 0, sizeBytes: l.sizeBytes, mime: l.mime,
-    liked, mine: !!me && l.authorHash === me,
+    liked, mine: !!me && l.authorHash === me, award: l.award ?? null,
   });
   const publicComment = (c, me) => ({ id: c.id, liveId: c.liveId, body: c.body, author: c.author, createdAt: c.createdAt, mine: !!me && c.authorHash === me });
   const likeId = (liveId, accountId) => `${liveId}__${accountId}`;
@@ -49,6 +49,8 @@ export function createLives({ db, blobs, hashOf, settings = async () => ({}), no
       : writing && mode === 'readonly' ? fail(403, 'lives_readonly', 'Le partage de lives est en lecture seule pour le moment.') : null);
 
   return {
+    toPublic: (l) => publicLive(l),
+
     /** [sort] : recent | top ; [machineId] facultatif. */
     async list(account, { sort = 'recent', machineId = null } = {}) {
       const c = await current();

@@ -22,7 +22,43 @@ data class LiveItem(
     val mime: String = "",
     val liked: Boolean = false,
     val mine: Boolean = false,
+    /** Place obtenue au concours mensuel (mois AAAA-MM, rang 1 à 3). */
+    val award: LiveAward? = null,
 )
+
+@Serializable data class LiveAward(val month: String, val rank: Int)
+@Serializable data class ContestStanding(val rank: Int, val likes: Int, val live: LiveItem)
+@Serializable data class ContestWinner(val rank: Int, val liveId: String, val title: String, val author: String, val machineId: String = "", val likes: Int, val prizeMonths: Int)
+@Serializable data class ContestMonth(val month: String, val label: String, val winners: List<ContestWinner> = emptyList())
+@Serializable
+data class ContestView(
+    val month: String,
+    val label: String,
+    val endsAt: Long,
+    val prizes: List<Int> = emptyList(),
+    val standings: List<ContestStanding> = emptyList(),
+    val previous: List<ContestMonth> = emptyList(),
+    val rules: List<String> = emptyList(),
+)
+
+/** Textes du concours mensuel (purs, partagés avec l'app de bureau). */
+object ContestTexts {
+    private val MONTHS = listOf("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
+    fun monthLabel(key: String): String = key.split("-").let { p -> "${MONTHS.getOrNull((p.getOrNull(1)?.toIntOrNull() ?: 1) - 1) ?: ""} ${p.getOrNull(0) ?: ""}".trim() }
+    fun awardLabel(a: LiveAward): String = "${if (a.rank == 1) "1er" else "${a.rank}e"} du concours de ${monthLabel(a.month)}"
+    fun rank(r: Int): String = if (r == 1) "1er" else "${r}e"
+    fun remaining(endsAt: Long, now: Long): String {
+        val ms = (endsAt - now).coerceAtLeast(0)
+        val days = ms / 86_400_000
+        val hours = (ms % 86_400_000) / 3_600_000
+        return when {
+            ms == 0L -> "clôture en cours"
+            days >= 1 -> "fin dans $days j ${hours} h"
+            else -> "fin dans $hours h"
+        }
+    }
+    fun prizes(p: List<Int>): String = p.mapIndexed { i, m -> "${rank(i + 1)} : $m mois de Premium" }.joinToString(" · ")
+}
 
 @Serializable data class LiveComment(val id: String, val liveId: String, val body: String, val author: String, val createdAt: Long, val mine: Boolean = false)
 @Serializable data class LiveList(val lives: List<LiveItem> = emptyList(), val livesMode: String = "open")
@@ -61,6 +97,9 @@ class LivesClient(private val http: ApiHttp, private val accounts: AccountReposi
     /** [sort] : recent ou top ; [machineId] null = toutes les machines. */
     suspend fun list(sort: String = "recent", machineId: String? = null): AppResult<LiveList> =
         http.call("GET", "/v1/lives?sort=$sort" + (machineId?.let { "&machineId=" + enc(it) } ?: ""), null, LiveList.serializer(), auth())
+
+    /** Concours du mois : classement provisoire, lots, règles et derniers gagnants. */
+    suspend fun contest(): AppResult<ContestView> = http.call("GET", "/v1/lives/contest", null, ContestView.serializer(), auth())
 
     suspend fun detail(id: String): AppResult<LiveDetail> = http.call("GET", "/v1/lives/${enc(id)}", null, LiveDetail.serializer(), auth())
 

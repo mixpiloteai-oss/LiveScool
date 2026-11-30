@@ -36,6 +36,7 @@ object PremiumTexts {
         if (limits != null) "Assistant IA : ${limits.premium.aiQuestionsPerDay} questions par jour" else "Assistant IA : quota supérieur",
         if (limits != null) "Analyse audio : ${limits.premium.audioAnalysesPerMonth} par mois" else "Analyses audio plus nombreuses",
         "Conseils personnalisés détaillés avec plan d'entraînement",
+        "Aucune publicité",
     )
 
     fun offerLabel(basePlanId: String, price: String, products: Products): String = when (basePlanId) {

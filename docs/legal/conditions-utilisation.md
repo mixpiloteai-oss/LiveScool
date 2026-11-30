@@ -34,6 +34,10 @@ Tu restes responsable de ce que tu publies. Interdits : insultes, propos haineux
 
 Tu ne publies que ta propre musique ou une musique dont tu as les droits (pas de morceaux d'autres artistes sans leur accord). Tu restes responsable de ce que tu publies et tu nous autorises à l'héberger et à le diffuser dans l'app tant qu'il est en ligne. Interdits : contenus illégaux, haineux, à caractère sexuel ou publicitaires. Un live signalé par plusieurs personnes est masqué automatiquement ; l'éditeur peut supprimer tout live ou commentaire.
 
+## Concours mensuel des lives
+
+Chaque mois (heure de Paris), les 3 lives publiés dans le mois qui ont reçu le plus de likes pendant ce mois gagnent des mois de Premium : 12 mois (1er), 6 mois (2e), 3 mois (3e), activés automatiquement sur le compte de l'auteur à la clôture. Participation gratuite et sans obligation d'achat, réservée aux comptes. Un like par compte ; le like de l'auteur et les likes de comptes créés depuis moins de 3 jours ne comptent pas ; à égalité, le live publié en premier l'emporte. Lives supprimés, masqués ou contraires aux règles, comptes suspendus et toute tentative de triche (faux comptes, échanges de likes organisés) sont exclus. Les lots ne sont ni échangeables ni convertibles en argent. L'éditeur peut modifier ou arrêter le concours en l'annonçant dans l'app.
+
 ## Usage acceptable
 
 Il est interdit de contourner les quotas, d'automatiser des requêtes, de revendre l'accès ou de tenter d'accéder aux données d'autres utilisateurs. En cas d'abus, l'accès aux fonctions en ligne peut être limité.

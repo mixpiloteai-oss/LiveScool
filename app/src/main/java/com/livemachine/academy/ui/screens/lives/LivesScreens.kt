@@ -55,6 +55,9 @@ import com.livemachine.academy.data.account.AccountState
 import com.livemachine.academy.data.content.MachineStyles
 import com.livemachine.academy.data.lives.LiveComment
 import com.livemachine.academy.data.lives.LiveItem
+import com.livemachine.academy.data.lives.ContestTexts
+import com.livemachine.academy.data.lives.ContestView
+import com.livemachine.academy.ui.components.AdBanner
 import com.livemachine.academy.data.lives.LiveRules
 import com.livemachine.academy.data.lives.LivesClient
 import com.livemachine.academy.data.model.MachineProfile
@@ -105,6 +108,7 @@ data class LivesState(
     val lives: List<LiveItem> = emptyList(),
     val mode: String = "open",
     val error: String? = null,
+    val contest: ContestView? = null,
 )
 
 class LivesViewModel(
@@ -130,6 +134,13 @@ class LivesViewModel(
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             val s = _state.value
+            if (s.sort == "contest") {
+                when (val r = c.contest()) {
+                    is AppResult.Success -> _state.update { it.copy(loading = false, contest = r.value) }
+                    is AppResult.Failure -> _state.update { it.copy(loading = false, error = livesMessage(r.error)) }
+                }
+                return@launch
+            }
             when (val r = c.list(s.sort, if (s.onlyMyMachine) machine.value.id else null)) {
                 is AppResult.Success -> _state.update { it.copy(loading = false, lives = r.value.lives, mode = r.value.livesMode) }
                 is AppResult.Failure -> _state.update { it.copy(loading = false, error = livesMessage(r.error)) }
@@ -144,7 +155,12 @@ class LivesViewModel(
         val c = client ?: return
         viewModelScope.launch {
             when (val r = c.toggleLike(item.id)) {
-                is AppResult.Success -> _state.update { s -> s.copy(lives = s.lives.map { if (it.id == item.id) it.copy(liked = r.value.liked, likeCount = r.value.likeCount) else it }) }
+                is AppResult.Success -> _state.update { s ->
+                    s.copy(
+                        lives = s.lives.map { if (it.id == item.id) it.copy(liked = r.value.liked, likeCount = r.value.likeCount) else it },
+                        contest = s.contest?.let { ct -> ct.copy(standings = ct.standings.map { st -> if (st.live.id == item.id) st.copy(live = st.live.copy(liked = r.value.liked, likeCount = r.value.likeCount)) else st }) },
+                    )
+                }
                 is AppResult.Failure -> _state.update { it.copy(error = livesMessage(r.error)) }
             }
         }
@@ -180,6 +196,7 @@ fun LivesScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { FilterChip(selected = state.sort == "recent", onClick = { viewModel.sort("recent") }, label = { Text("Récents") }) }
                     item { FilterChip(selected = state.sort == "top", onClick = { viewModel.sort("top") }, label = { Text("Les plus likés") }) }
+                    item { FilterChip(selected = state.sort == "contest", onClick = { viewModel.sort("contest") }, label = { Text("Concours du mois") }) }
                     item { FilterChip(selected = state.onlyMyMachine, onClick = { viewModel.onlyMyMachine(!state.onlyMyMachine) }, label = { Text("Ma ${machine.name}") }) }
                 }
             }
@@ -202,11 +219,55 @@ fun LivesScreen(
                         TextButton(onClick = viewModel::refresh) { Text("Réessayer") }
                     }
                 }
+                state.sort == "contest" -> state.contest?.let { ct ->
+                    item { ContestHeader(ct) }
+                    if (ct.standings.isEmpty()) item { EmptyState("Aucun live ce mois-ci", "Publie le tien : le concours est ouvert à tous les comptes.") }
+                    items(ct.standings, key = { "c-" + it.live.id }) { st ->
+                        Column {
+                            Text(
+                                "${ContestTexts.rank(st.rank)} · ${st.likes} like(s) comptés",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (st.rank <= ct.prizes.size && st.likes > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            LiveCard(st.live, viewModel.machineName(st.live.machineId), onClick = { onOpenLive(st.live.id) }, onLike = if (me != null) ({ viewModel.like(st.live) }) else null)
+                        }
+                    }
+                    item { ContestFooter(ct) }
+                }
                 state.lives.isEmpty() -> item { EmptyState("Aucun live pour l'instant", "Sois la première personne à partager le sien !") }
                 else -> items(state.lives, key = { it.id }) { l ->
                     LiveCard(l, viewModel.machineName(l.machineId), onClick = { onOpenLive(l.id) }, onLike = if (me != null) ({ viewModel.like(l) }) else null)
                 }
             }
+        }
+        AdBanner()
+    }
+}
+
+@Composable
+private fun ContestHeader(ct: ContestView) {
+    SectionCard {
+        Eyebrow("Concours de ${ct.label} · ${ContestTexts.remaining(ct.endsAt, System.currentTimeMillis())}", color = MaterialTheme.colorScheme.secondary)
+        Text("Les 3 lives les plus likés du mois gagnent du Premium", style = MaterialTheme.typography.titleMedium)
+        Text(ContestTexts.prizes(ct.prizes), style = MaterialTheme.typography.bodyMedium)
+        Text("Classement provisoire, mis à jour toutes les minutes.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ContestFooter(ct: ContestView) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ct.previous.forEach { m ->
+            SectionCard {
+                Eyebrow("Gagnants de ${m.label}", color = MaterialTheme.colorScheme.secondary)
+                if (m.winners.isEmpty()) Text("Aucun gagnant (aucun like compté).", style = MaterialTheme.typography.bodySmall)
+                m.winners.forEach { w -> Text("${ContestTexts.rank(w.rank)} ${w.title} par ${w.author} · ${w.likes} like(s) · ${w.prizeMonths} mois de Premium", style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+        SectionCard {
+            Eyebrow("Règlement")
+            ct.rules.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
@@ -215,6 +276,7 @@ fun LivesScreen(
 private fun LiveCard(l: LiveItem, machineName: String, onClick: () -> Unit, onLike: (() -> Unit)?) {
     SectionCard(onClick = onClick) {
         Eyebrow(listOfNotNull(machineName, l.style).joinToString(" · "), color = MaterialTheme.colorScheme.secondary)
+        l.award?.let { Text("Trophée : ${ContestTexts.awardLabel(it)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
         Text(l.title, style = MaterialTheme.typography.titleMedium)
         if (l.description.isNotBlank()) Text(l.description, style = MaterialTheme.typography.bodySmall, maxLines = 2)
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -512,6 +574,7 @@ fun LiveDetailScreen(onBack: () -> Unit, onOpenAccount: () -> Unit, viewModel: L
             item {
                 SectionCard {
                     Eyebrow(listOfNotNull(viewModel.machineName(live.machineId), live.style).joinToString(" · "), color = MaterialTheme.colorScheme.secondary)
+                    live.award?.let { Text("Trophée : ${ContestTexts.awardLabel(it)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
                     Text(live.title, style = MaterialTheme.typography.titleLarge)
                     Text("par ${live.author}${if (live.mine) " (toi)" else ""} · ${ago(live.createdAt)}", style = MaterialTheme.typography.labelMedium)
                     if (live.description.isNotBlank()) { Spacer(Modifier.height(6.dp)); Text(live.description) }
@@ -551,6 +614,7 @@ fun LiveDetailScreen(onBack: () -> Unit, onOpenAccount: () -> Unit, viewModel: L
                 }
             }
         }
+        AdBanner()
         if (me == null) {
             OutlinedButton(onClick = onOpenAccount, modifier = Modifier.padding(12.dp)) { Text("Se connecter pour liker et commenter") }
         } else {

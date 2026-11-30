@@ -13,8 +13,8 @@ android {
         applicationId = "com.livemachine.academy"
         minSdk = 26
         targetSdk = 35
-        versionCode = 49
-        versionName = "3.1.0"
+        versionCode = 50
+        versionName = "3.2.0"
         // Adresse publique du backend de l'assistant IA (jamais de clé API ici).
         val assistantUrl = System.getenv("LMA_ASSISTANT_URL") ?: (project.findProperty("lmaAssistantUrl") as String?) ?: ""
         buildConfigField("String", "ASSISTANT_URL", "\"$assistantUrl\"")
@@ -27,6 +27,14 @@ android {
         // Abonnement vendu sur le site (Stripe) : applique les verrous Premium sans ouvrir Google Play Billing.
         val webBillingEnabled = (System.getenv("LMA_WEB_BILLING_ENABLED") ?: (project.findProperty("lmaWebBillingEnabled") as String?) ?: "false").toBoolean()
         buildConfigField("boolean", "WEB_BILLING_ENABLED", webBillingEnabled.toString())
+        // Publicités AdMob (offre gratuite seulement, dans les lives). Identifiants publics, pas des secrets.
+        // Par défaut : identifiants de TEST de Google (aucun revenu). Les vrais viennent des variables de dépôt.
+        val adsEnabled = (System.getenv("LMA_ADS_ENABLED") ?: (project.findProperty("lmaAdsEnabled") as String?) ?: "false").toBoolean()
+        buildConfigField("boolean", "ADS_ENABLED", adsEnabled.toString())
+        val admobAppId = System.getenv("LMA_ADMOB_APP_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-3940256099942544~3347511713"
+        val admobBannerId = System.getenv("LMA_ADMOB_BANNER_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-3940256099942544/9214589741"
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
     }
 
     // Clé release fournie par variables d'environnement (voir README). Sans elles,
@@ -88,6 +96,8 @@ dependencies {
     implementation(libs.android.billing.ktx)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

@@ -61,6 +61,7 @@ import com.livemachine.academy.data.audio.WavCodec
 import com.livemachine.academy.data.content.MachineStyles
 import com.livemachine.academy.data.lives.LiveComment
 import com.livemachine.academy.data.lives.LiveItem
+import com.livemachine.academy.data.lives.ContestTexts
 import com.livemachine.academy.data.lives.LiveRules
 import com.livemachine.academy.data.model.IdentifiableControl
 import com.livemachine.academy.domain.PhotoRules
@@ -116,10 +117,23 @@ fun LivesScreen(c: DesktopContainer, nav: Nav) {
     var mode by remember { mutableStateOf("open") }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
+    var contest by remember { mutableStateOf<com.livemachine.academy.data.lives.ContestView?>(null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(sort, mine, key, machine.id) {
         if (client == null) return@LaunchedEffect
         loading = true
+        if (sort == "contest") {
+            when (val r = client.contest()) {
+                is AppResult.Success -> {
+                    contest = r.value; error = null
+                    lives.clear(); lives.addAll(r.value.standings.map { it.live })
+                }
+                is AppResult.Failure -> error = errorText(r.error)
+            }
+            loading = false
+            return@LaunchedEffect
+        }
+        contest = null
         when (val r = client.list(sort, if (mine) machine.id else null)) {
             is AppResult.Success -> { lives.clear(); lives.addAll(r.value.lives); mode = r.value.livesMode; error = null }
             is AppResult.Failure -> error = errorText(r.error)
@@ -133,6 +147,7 @@ fun LivesScreen(c: DesktopContainer, nav: Nav) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = sort == "recent", onClick = { sort = "recent" }, label = { Text("Récents") })
                 FilterChip(selected = sort == "top", onClick = { sort = "top" }, label = { Text("Les plus likés") })
+                FilterChip(selected = sort == "contest", onClick = { sort = "contest" }, label = { Text("Concours du mois") })
                 FilterChip(selected = mine, onClick = { mine = !mine }, label = { Text("Ma ${machine.name}") })
             }
         }
@@ -147,13 +162,25 @@ fun LivesScreen(c: DesktopContainer, nav: Nav) {
                 }
             }
         }
+        val ct = contest
+        if (sort == "contest" && ct != null && !loading) item {
+            SectionCard {
+                Eyebrow("Concours de ${ct.label} · ${ContestTexts.remaining(ct.endsAt, System.currentTimeMillis())}", color = MaterialTheme.colorScheme.secondary)
+                Text("Les 3 lives les plus likés du mois gagnent du Premium", style = MaterialTheme.typography.titleMedium)
+                Text(ContestTexts.prizes(ct.prizes))
+            }
+        }
         when {
             loading -> item { Text("Chargement…") }
             error != null -> item { Text(error.orEmpty(), color = MaterialTheme.colorScheme.error) }
             lives.isEmpty() -> item { EmptyState("Aucun live pour l'instant", "Sois la première personne à partager le sien !") }
             else -> items(lives.toList(), key = { it.id }) { l ->
                 SectionCard(onClick = { nav.go(Screen.Live(l.id)) }) {
+                    ct?.standings?.firstOrNull { it.live.id == l.id }?.let { st ->
+                        Text("${ContestTexts.rank(st.rank)} · ${st.likes} like(s) comptés", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    }
                     Eyebrow(listOfNotNull(c.course.machine(l.machineId).name, l.style).joinToString(" · "), color = MaterialTheme.colorScheme.secondary)
+                    l.award?.let { Text("Trophée : ${ContestTexts.awardLabel(it)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
                     Text(l.title, style = MaterialTheme.typography.titleMedium)
                     if (l.description.isNotBlank()) Text(l.description, maxLines = 2, style = MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -168,6 +195,23 @@ fun LivesScreen(c: DesktopContainer, nav: Nav) {
                         }) { Icon(if (l.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "J'aime", tint = MaterialTheme.colorScheme.primary) }
                         Text("${l.likeCount} · ${l.commentCount} commentaire(s)")
                     }
+                }
+            }
+        }
+        if (sort == "contest" && ct != null && !loading) {
+            ct.previous.forEach { m ->
+                item {
+                    SectionCard {
+                        Eyebrow("Gagnants de ${m.label}", color = MaterialTheme.colorScheme.secondary)
+                        if (m.winners.isEmpty()) Text("Aucun gagnant (aucun like compté).")
+                        m.winners.forEach { w -> Text("${ContestTexts.rank(w.rank)} ${w.title} par ${w.author} · ${w.likes} like(s) · ${w.prizeMonths} mois de Premium") }
+                    }
+                }
+            }
+            item {
+                SectionCard {
+                    Eyebrow("Règlement")
+                    ct.rules.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 }
             }
         }

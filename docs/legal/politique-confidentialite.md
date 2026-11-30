@@ -12,7 +12,11 @@ Ta progression (leçons, quiz, exercices, défis), tes réglages, la photo de ta
 
 ## Les cours fonctionnent hors ligne
 
-Les leçons, quiz, exercices, défis et le repérage photo n'utilisent pas Internet. L'app ne contient ni publicité, ni outil de mesure d'audience, ni géolocalisation.
+Les leçons, quiz, exercices, défis et le repérage photo n'utilisent pas Internet. L'app ne contient ni outil de mesure d'audience, ni géolocalisation.
+
+## Publicités (offre gratuite)
+
+Avec l'offre gratuite, une bannière publicitaire Google AdMob s'affiche dans les écrans des lives (jamais dans les cours, et jamais avec Premium). Avant toute publicité, le formulaire de consentement de Google te laisse accepter ou refuser les publicités personnalisées ; tu peux changer d'avis avec « Choix pub ». Selon ton choix, Google peut utiliser l'identifiant publicitaire de l'appareil et des données techniques (modèle, adresse IP, interactions avec la publicité). Rien de tes cours, de ton compte ni de tes lives n'est transmis à Google. Règles de Google : policies.google.com/technologies/partner-sites.
 
 ## Assistant IA
 
@@ -52,4 +56,4 @@ Tu peux à tout moment effacer l'historique de l'assistant, ta photo et ta progr
 
 ## Sous-traitants
 
-Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes, du forum et des lives : Google Cloud Firestore ; fichiers des lives : Google Cloud Storage. Envoi des e-mails de réinitialisation : Brevo. Paiements : Stripe (site) et Google Play.
+Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes, du forum et des lives : Google Cloud Firestore ; fichiers des lives : Google Cloud Storage. Envoi des e-mails de réinitialisation : Brevo. Publicités de l'offre gratuite : Google AdMob. Paiements : Stripe (site) et Google Play.

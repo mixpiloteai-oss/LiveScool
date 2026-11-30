@@ -111,6 +111,9 @@ class AppContainer(context: Context) {
     /** Administration (écran visible seulement pour un compte admin ; droits vérifiés par le serveur). */
     val adminClient: AdminClient? = if (assistantConfigured) AdminClient(api, accountRepository) else null
 
+    /** Publicités de l'offre gratuite (lives) ; jamais pour Premium. */
+    val adsManager = com.livemachine.academy.data.ads.AdsManager(appContext, BuildConfig.ADS_ENABLED, BuildConfig.ADMOB_BANNER_ID)
+
     /** Partage de lives (écoute libre ; publier, liker, commenter avec un compte). */
     val livesClient: LivesClient? = if (assistantConfigured) LivesClient(api, accountRepository) else null
     val audioAnalyzer: AudioAnalyzer =

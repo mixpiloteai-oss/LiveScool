@@ -19,6 +19,7 @@ async function readRaw(req, max) {
  * Partage de lives :
  * - GET  /v1/lives?sort=recent|top&machineId=     liste (lecture libre ; « liked » si connecté)
  * - POST /v1/lives?title=&description=&machineId=&style=   corps = fichier audio brut (Bearer)
+ * - GET  /v1/lives/contest                         concours du mois (classement, lots, règles, gagnants)
  * - GET  /v1/lives/:id                             fiche + commentaires
  * - GET  /v1/lives/:id/audio                       fichier audio (plages d'octets, lecture publique)
  * - POST /v1/lives/:id/like                        like / retirer le like (Bearer)
@@ -26,7 +27,7 @@ async function readRaw(req, max) {
  * - POST /v1/lives/report                          { kind: live|comment, id } (Bearer)
  * - POST /v1/lives/delete                          { kind, id } : auteur ou admin (Bearer)
  */
-export async function handleLives({ req, res, path, url, account, lives, limiter, uploadLimiter, ip, send, error, log, maxBytes }) {
+export async function handleLives({ req, res, path, url, account, lives, contest = null, limiter, uploadLimiter, ip, send, error, log, maxBytes }) {
   if (path !== '/v1/lives' && !path.startsWith('/v1/lives/')) return false;
   if (!lives) { error(503, 'lives_disabled', 'Partage de lives non configuré sur ce serveur.'); return true; }
   const m = LIVE_PATH.exec(path);
@@ -42,7 +43,10 @@ export async function handleLives({ req, res, path, url, account, lives, limiter
     return b.value;
   };
   try {
-    if (req.method === 'GET' && path === '/v1/lives') {
+    if (req.method === 'GET' && path === '/v1/lives/contest') {
+      if (!contest) { error(503, 'contest_disabled', 'Concours non configuré.'); return true; }
+      send(200, await contest.view(lives.toPublic));
+    } else if (req.method === 'GET' && path === '/v1/lives') {
       reply(await lives.list(account, { sort: url.searchParams.get('sort') === 'top' ? 'top' : 'recent', machineId: url.searchParams.get('machineId') || null }));
     } else if (req.method === 'POST' && path === '/v1/lives') {
       if (!uploadLimiter(ip)) { error(429, 'rate_limited', 'Trop d\'envois : réessaie plus tard.'); return true; }

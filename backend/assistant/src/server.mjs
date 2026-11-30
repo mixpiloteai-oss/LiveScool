@@ -12,6 +12,7 @@ import { createAccounts } from './account/accounts.mjs';
 import { createBrevoMailer } from './account/mailer.mjs';
 import { createSettings } from './admin/settings.mjs';
 import { createLives } from './lives/lives.mjs';
+import { createContest } from './lives/contest.mjs';
 import { createGcsBlobStore, createMemoryBlobStore } from './lives/blob.mjs';
 import { createStripeClient, createWebBilling } from './web/billing.mjs';
 
@@ -58,6 +59,7 @@ if (env.LMA_ENTITLEMENT_PRIVATE_KEY) {
 let forum = null;
 let accounts = null;
 let lives = null;
+let contest = null;
 const forumMode = env.FORUM_STORE || 'memory';
 let db = null;
 if (forumMode === 'firestore') {
@@ -82,6 +84,7 @@ if (db) {
     const blobs = env.LIVES_BUCKET ? createGcsBlobStore({ bucket: env.LIVES_BUCKET, token: metadataTokenSource() }) : createMemoryBlobStore();
     if (!env.LIVES_BUCKET) console.warn('LIVES_BUCKET absent : fichiers des lives en mémoire (perdus au redémarrage).');
     lives = createLives({ db, blobs, hashOf: forum.hashOf, settings: () => settings.get() });
+    contest = createContest({ db });
   }
 }
 
@@ -98,6 +101,6 @@ if (db && accounts) {
 }
 
 const port = Number(env.PORT || 8080);
-createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null, accounts, db, settings, lives, webBilling, stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || null })).listen(port, () => {
+createServer(createHandler({ provider, commerce, rtdnSecret: env.RTDN_SECRET || null, dailyBudget: createDailyBudget(planConfig.dailyBudget), forum, forumAdminKey: env.FORUM_ADMIN_KEY || null, accounts, db, settings, lives, contest, webBilling, stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || null })).listen(port, () => {
   console.log(`Live Machine Academy : port ${port}, IA ${provider.name}, offres ${commerce ? 'actives' : 'désactivées'}, forum ${forum?.storeName ?? 'off'}, comptes ${accounts ? 'actifs' : 'off'}`);
 });

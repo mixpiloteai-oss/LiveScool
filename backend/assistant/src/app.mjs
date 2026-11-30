@@ -81,6 +81,7 @@ export function createHandler({
   liveUploadLimiter = createRateLimiter({ max: 6, windowMs: 60 * 60 * 1000 }),
   liveMaxBytes = LIVE_LIMITS.maxBytes,
   webBilling = null,
+  contest = null,
   stripeWebhookSecret = null,
   webRateLimiter = createRateLimiter({ max: 60 }),
   log = console,
@@ -111,15 +112,19 @@ export function createHandler({
     if (await handleWeb({
       req, res, path, account, webBilling, webhookSecret: stripeWebhookSecret, limiter: webRateLimiter, ip: clientIp, send, error, log,
     })) return;
+    // Premium du compte : abonnement du site (Stripe) ou mois offerts (concours des lives).
     let webUntil = 0;
-    if (account && webBilling && (path === '/v1/entitlement' || path === '/v1/assistant' || path === '/v1/audio-analysis')) {
-      try { webUntil = await webBilling.premiumUntil(account.id); } catch (e) { log.warn?.(`web billing: ${e.message}`); }
+    if (account && (path === '/v1/entitlement' || path === '/v1/assistant' || path === '/v1/audio-analysis')) {
+      for (const source of [webBilling, contest]) {
+        if (!source) continue;
+        try { webUntil = Math.max(webUntil, await source.premiumUntil(account.id)); } catch (e) { log.warn?.(`premium: ${e.message}`); }
+      }
     }
     if (await handleAdmin({
       req, path, url, account, accounts, forum, lives, settings, db, limiter: adminRateLimiter, ip: clientIp, send, error, log,
     })) return;
     if (await handleLives({
-      req, res, path, url, account, lives, limiter: livesRateLimiter, uploadLimiter: liveUploadLimiter, ip: clientIp, send, error, log, maxBytes: liveMaxBytes,
+      req, res, path, url, account, lives, contest, limiter: livesRateLimiter, uploadLimiter: liveUploadLimiter, ip: clientIp, send, error, log, maxBytes: liveMaxBytes,
     })) return;
     if (await handleAccount({ req, path, url, accounts, account, forum, lives, limiter: accountRateLimiter, ip: clientIp, send, error, log })) return;
     if (await handleForum({
