@@ -80,14 +80,10 @@ jobs:
           profile: ${{ inputs.profile || 'pixel_6' }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # Attention : l'action exécute chaque ligne séparément (sh) : une commande par ligne.
+          # Chaque mode n'efface que ses propres captures (campagnes parallèles sans conflit).
           script: |
-            # Chaque mode n'efface que ses propres captures (campagnes parallèles sans conflit).
-            case "${{ inputs.script_mode }}" in
-              courses) rm -f docs/screenshots/m-*.png ;;
-              community) rm -f docs/screenshots/c[0-9]*.png ;;
-              smoke) rm -f docs/screenshots/s[0-9]*.png ;;
-              *) rm -f docs/screenshots/[0-9]*.png docs/screenshots/echec-*.png ;;
-            esac
+            case "${{ inputs.script_mode }}" in courses) rm -f docs/screenshots/m-*.png ;; community) rm -f docs/screenshots/c[0-9]*.png ;; smoke) rm -f docs/screenshots/s[0-9]*.png ;; *) rm -f docs/screenshots/[0-9]*.png docs/screenshots/echec-*.png ;; esac
             if [ -d old-apk ]; then adb install old-apk/*.apk && bash scripts/screenshots.sh seed; fi
             adb install -r app/build/outputs/apk/${{ inputs.variant || 'debug' }}/app-${{ inputs.variant || 'debug' }}.apk
             if [ -d old-apk ]; then bash scripts/screenshots.sh verify-upgrade && adb shell pm clear com.livemachine.academy; fi
