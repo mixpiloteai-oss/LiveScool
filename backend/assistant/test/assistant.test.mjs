@@ -132,3 +132,10 @@ test('erreur inattendue du SDK : 502 et non une erreur interne', async () => {
     assert.equal((await res.json()).error.code, 'provider_failure');
   });
 });
+
+test('fournisseur « test » réservé au serveur de recette', async () => {
+  const { createProvider } = await import('../src/providers/provider.mjs');
+  await assert.rejects(() => createProvider('test', {}), /LMA_TEST_SERVER=1/);
+  const p = await createProvider('test', { LMA_TEST_SERVER: '1' });
+  assert.match((await p.complete({})).text, /recette/);
+});

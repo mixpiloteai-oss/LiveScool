@@ -1,5 +1,7 @@
 package com.livemachine.academy.ui.screens.audio
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.livemachine.academy.data.model.yourName
 import android.Manifest
 import android.media.MediaPlayer
@@ -409,8 +411,12 @@ fun AudioAnalysisScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = state.consent, onCheckedChange = viewModel::setConsent, enabled = !state.sending)
+                    // Toute la ligne est cliquable, pas seulement la case.
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(state.consent, enabled = !state.sending, role = Role.Checkbox, onValueChange = viewModel::setConsent),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = state.consent, onCheckedChange = null, enabled = !state.sending, modifier = Modifier.padding(12.dp))
                         Text("J'accepte d'envoyer cet extrait pour analyse.", style = MaterialTheme.typography.bodyMedium)
                     }
                     Button(

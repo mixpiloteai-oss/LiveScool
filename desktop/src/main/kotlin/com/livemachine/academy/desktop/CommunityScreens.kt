@@ -395,7 +395,7 @@ fun AccountScreen(c: DesktopContainer, nav: Nav) {
             item {
                 SectionCard {
                     if (deleting) {
-                        Text("Suppression définitive : compte, e-mail et progression copiée. Tes messages du forum seront signés « [compte supprimé] ».", style = MaterialTheme.typography.bodySmall)
+                        Text("Suppression définitive : compte, e-mail, progression copiée, tes lives et ton abonnement Premium du site (résilié immédiatement). Tes messages du forum restent, signés « [compte supprimé] ».", style = MaterialTheme.typography.bodySmall)
                         Field(password, { password = it }, "Mot de passe", secret = true)
                         Row {
                             Button(enabled = !busy, onClick = { run({ c.accounts.deleteAccount(password) }) { deleting = false; password = ""; info = "Compte supprimé." } }) { Text("Supprimer mon compte") }

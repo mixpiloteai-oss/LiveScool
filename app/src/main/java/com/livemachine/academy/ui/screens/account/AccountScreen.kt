@@ -289,7 +289,8 @@ private fun SignedIn(a: AccountState.SignedIn, state: AccountUiState, vm: Accoun
     SectionCard {
         if (deleting) {
             Text(
-                "Suppression définitive : compte, e-mail, copie de la progression. Tes messages du forum restent mais signés « [compte supprimé] ». " +
+                "Suppression définitive : compte, e-mail, copie de la progression, tes lives, et ton abonnement Premium du site (résilié immédiatement). " +
+                    "Tes messages du forum restent, signés « [compte supprimé] ». " +
                     "La progression de ce téléphone n'est pas effacée.",
                 style = MaterialTheme.typography.bodySmall,
             )

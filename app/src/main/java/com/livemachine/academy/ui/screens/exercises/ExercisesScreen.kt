@@ -1,5 +1,9 @@
 package com.livemachine.academy.ui.screens.exercises
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,8 +57,11 @@ fun ExercisesScreen(
             items(state.exercises, key = { it.id }) { ex ->
                 val done = ex.id in state.progress.completedExercises
                 SectionCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = done, onCheckedChange = { viewModel.toggleExercise(ex.id) })
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(done, role = Role.Checkbox) { viewModel.toggleExercise(ex.id) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = done, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(ex.title, style = MaterialTheme.typography.titleMedium)
                             Text(

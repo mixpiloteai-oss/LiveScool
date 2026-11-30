@@ -11,8 +11,12 @@ on:
         type: choice
         options: [debug, release]
       script_mode:
-        description: "Mode du script : vide (parcours complet) ou smoke (diagnostic rapide)"
+        description: "Mode du script : vide (parcours complet), courses (14 cours), community (compte, forum, lives, IA, audio, hors ligne, tailles d'écran ; serveur de recette local) ou smoke"
         default: ""
+        type: string
+      profile:
+        description: "Profil d'appareil de l'émulateur (ex. pixel_6, pixel_4a, Nexus 5)"
+        default: pixel_6
         type: string
       upgrade_from:
         description: "Tag d'une Release à installer d'abord pour tester la mise à jour (ex. v1.1.2), vide sinon"
@@ -34,7 +38,20 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: APK
+        env:
+          # Mode « community » : l'APK de debug vise le serveur de RECETTE local (10.0.2.2 = machine hôte vue de l'émulateur).
+          LMA_ASSISTANT_URL: ${{ inputs.script_mode == 'community' && 'http://10.0.2.2:8080' || vars.LMA_ASSISTANT_URL }}
         run: ./gradlew --no-daemon assemble${{ inputs.variant == 'release' && 'Release' || 'Debug' }}
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.script_mode == 'community' }}
+        with:
+          node-version: 20
+      - name: Serveur de recette local (mémoire, IA de test, aucune donnée de production)
+        if: ${{ inputs.script_mode == 'community' }}
+        run: |
+          cd backend/assistant && npm ci --no-audit --no-fund
+          LMA_TEST_SERVER=1 ASSISTANT_PROVIDER=test FORUM_STORE=memory PORT=8080 nohup node src/server.mjs > ../../server.log 2>&1 &
+          sleep 3 && curl -sf http://localhost:8080/health
       - name: Ancienne version recompilée depuis son tag (test de mise à jour)
         if: ${{ inputs.upgrade_from != '' }}
         run: |
@@ -60,7 +77,7 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: ${{ inputs.profile || 'pixel_6' }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
@@ -73,7 +90,9 @@ jobs:
         if: always()
         with:
           name: screenshots
-          path: docs/screenshots/
+          path: |
+            docs/screenshots/
+            server.log
       - name: Publier les captures sur la branche
         if: always()
         run: |

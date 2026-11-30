@@ -1,5 +1,8 @@
 package com.livemachine.academy.ui.screens.challenges
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.livemachine.academy.data.model.theName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -196,8 +199,11 @@ private fun WorkshopCard(
         Spacer(Modifier.height(8.dp))
         Text("Étapes sur la machine : $stepsDone/${workshop.steps.size}", style = MaterialTheme.typography.labelLarge)
         workshop.steps.forEachIndexed { i, step ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = progress.isStepDone(workshop.id, i), onCheckedChange = { onToggleStep(i) })
+            Row(
+                Modifier.fillMaxWidth().toggleable(progress.isStepDone(workshop.id, i), role = Role.Checkbox) { onToggleStep(i) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = progress.isStepDone(workshop.id, i), onCheckedChange = null, modifier = Modifier.padding(12.dp))
                 Text("${i + 1}. $step", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
         }

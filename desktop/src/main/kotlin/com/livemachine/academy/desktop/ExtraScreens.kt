@@ -1,5 +1,7 @@
 package com.livemachine.academy.desktop
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.livemachine.academy.data.model.ofName
 import com.livemachine.academy.data.model.yourName
 import com.livemachine.academy.data.model.myName
@@ -453,8 +455,8 @@ fun AudioScreen(c: DesktopContainer, nav: Nav) {
             Section("3. Données envoyées") {
                 val progress = currentProgress(c, machine.id)
                 AudioClipRules.payloadDescription(samples, machine.fullName, style, goal, AssistantContextBuilder.level(machine, progress), 3).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(checked = consent, onCheckedChange = { consent = it })
+                Row(Modifier.fillMaxWidth().toggleable(consent, role = Role.Checkbox) { consent = it }, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Checkbox(checked = consent, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                     Text("J'accepte l'envoi de cet extrait pour analyse (il n'est pas conservé par le serveur).")
                 }
                 Button(enabled = AudioClipRules.canSend(samples, consent, busy), onClick = {
@@ -565,8 +567,11 @@ fun WorkshopsScreen(c: DesktopContainer, nav: Nav) {
                 if (!open) Text("Se débloque quand le module ${module?.number} est validé.", style = MaterialTheme.typography.labelMedium)
                 else {
                     w.steps.forEachIndexed { i, step ->
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Checkbox(checked = progress.isStepDone(w.id, i), onCheckedChange = { scope.launch { c.progress.setStepCompleted(w.id, i, it) } })
+                        Row(
+                            Modifier.fillMaxWidth().toggleable(progress.isStepDone(w.id, i), role = Role.Checkbox) { v -> scope.launch { c.progress.setStepCompleted(w.id, i, v) } },
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = progress.isStepDone(w.id, i), onCheckedChange = null, modifier = Modifier.padding(12.dp))
                             Text("${i + 1}. $step")
                         }
                     }

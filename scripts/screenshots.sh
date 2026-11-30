@@ -169,6 +169,132 @@ run_courses() {
   tap_text "Changer de machine" && tap_text "Electribe Sampler 2"
   check_crash "retour Electribe"
 }
+# --- Parcours communauté contre le serveur de RECETTE local (aucune donnée créée en production) ---
+# Le serveur tourne sur la machine hôte (10.0.2.2 vu de l'émulateur, localhost vu du script).
+API="http://localhost:8080"
+expect_text() {
+  if scroll_to "$1"; then echo "OK : « $1 » affiché"; else echo "ÉCHEC : « $1 » absent"; FAILED=1; fi
+}
+type_into() { tap_text "$1" && adb shell input text "$(printf '%s' "$2" | sed 's/ /%s/g')" && sleep 1 && adb shell input keyevent KEYCODE_ESCAPE; sleep 1; }
+api_json() { curl -s -X "$1" "$API$2" -H 'content-type: application/json' -H 'x-lma-install: 22222222-2222-4222-8222-222222222222' ${3:+-H "authorization: Bearer $3"} ${4:+--data "$4"}; }
+run_community() {
+  adb logcat -b crash -c
+  curl -sf "$API/health" || { echo "SERVEUR DE RECETTE INJOIGNABLE"; exit 1; }
+  # Une deuxième personne (créée par l'API) publie un sujet et un live : servira aux likes, réponses et signalements.
+  B=$(api_json POST /v1/account/register "" '{"email":"bea@recette.test","password":"recette123","pseudo":"Bea"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+  api_json POST /v1/forum/topics "$B" '{"machineId":"electribe-sampler","title":"Sujet de Bea","body":"Quel tempo pour un premier live ?","pseudo":"Bea"}' >/dev/null
+  { printf 'ID3\003\000\000\000\000\000\000'; head -c 30000 /dev/zero; } > /tmp/live.mp3
+  curl -s -X POST "$API/v1/lives?title=Live%20de%20Bea&machineId=electribe-sampler" -H "authorization: Bearer $B" -H 'content-type: application/octet-stream' --data-binary @/tmp/live.mp3 >/dev/null
+
+  # 1. Inscription
+  restart
+  scroll_to_and_tap "Mon compte" && shot c01-compte
+  tap_text "Créer un compte"
+  type_into "E-mail" "ana@recette.test"
+  type_into "Pseudo public" "Ana"
+  type_into "Mot de passe (8" "recette123"
+  type_into "Confirme le mot de passe" "recette123"
+  scroll_to_and_tap "J'accepte la charte" && scroll_to_and_tap "Créer mon compte"
+  sleep 3; shot c02-inscrit
+  expect_text "Se déconnecter"
+  scroll_to_and_tap "Synchroniser maintenant"; sleep 3; shot c03-synchro
+  check_crash "compte"
+
+  # 2. Forum : nouveau sujet, réponse, signalement
+  restart
+  scroll_to_and_tap "Forum" && shot c04-forum
+  [ -n "$(coords_of "J'accepte la charte" exact)" ] && tap_text "J'accepte la charte"
+  tap_text "Nouveau sujet"
+  type_into "Titre" "Premier pattern hardtek"
+  type_into "Message" "Je cherche des conseils pour mon kick."
+  tap_text "Publier"; sleep 3; shot c05-sujet-publie
+  expect_text "Premier pattern hardtek"
+  tap_text "Répondre en tant que"; adb shell input text "Merci%sa%stous"; sleep 1; tap_text "Envoyer"; sleep 3; shot c06-reponse
+  expect_text "Merci a tous"
+  back; back
+  scroll_to_and_tap "Sujet de Bea" && shot c07-sujet-autre
+  tap_text "Signaler" && tap_text "Confirmer le signalement"; sleep 2; shot c08-signalement
+  check_crash "forum"
+
+  # 3. Lives : liste, écoute, like, commentaire, concours
+  restart
+  scroll_to_and_tap "Lives de la communauté" && shot c09-lives
+  tap_text "Live de Bea" && sleep 2 && shot c10-live
+  tap_text "J'aime"; sleep 2
+  tap_text "Écouter"; sleep 4; shot c11-ecoute
+  tap_text "Ton commentaire"; adb shell input text "Bravo%spour%sle%sgroove"; sleep 1; tap_text "Envoyer"; sleep 3; shot c12-commentaire
+  expect_text "Bravo pour le groove"
+  likes=$(api_json GET /v1/lives "" | python3 -c 'import json,sys; print([l["likeCount"] for l in json.load(sys.stdin)["lives"] if l["title"]=="Live de Bea"][0])')
+  [ "$likes" = "1" ] && echo "OK : like enregistré côté serveur" || { echo "ÉCHEC : like non enregistré ($likes)"; FAILED=1; }
+  back
+  tap_text "Concours du mois" && sleep 3 && shot c13-concours
+  expect_text "Règlement"
+  check_crash "lives"
+
+  # 4. Assistant IA (fournisseur de recette)
+  restart
+  scroll_to_and_tap "Assistant IA" && shot c14-assistant
+  tap_text "Pose ta question"; adb shell input text "Comment%sregler%sle%stempo"; sleep 1; tap_text "Envoyer"; sleep 5; shot c15-assistant-reponse
+  expect_text "Réponse de recette"
+  check_crash "assistant"
+
+  # 5. Analyse audio : micro refusé, puis accepté
+  restart
+  scroll_to_and_tap "Analyse audio IA" && shot c16-audio
+  tap_text "Enregistrer"; sleep 2; shot c17-permission-micro
+  for t in "Don’t allow" "Don't allow" "Ne pas autoriser"; do [ -n "$(coords_of "$t")" ] && tap_text "$t" && break; done
+  sleep 2; shot c18-micro-refuse
+  expect_text "Autorise le micro"
+  adb shell pm grant "$PKG" android.permission.RECORD_AUDIO
+  tap_text "Enregistrer"; sleep 7; tap_text "Arrêter"; sleep 2; shot c19-extrait
+  if scroll_to "J'accepte d'envoyer"; then
+    tap_text "J'accepte d'envoyer"; scroll_to_and_tap "Envoyer pour analyse"; sleep 10; shot c20-analyse
+  else echo "INFO : pas d'extrait (micro de l'émulateur muet ou absent)"; shot c20-analyse-sans-extrait; fi
+  check_crash "audio"
+
+  # 6. Hors ligne : les cours restent disponibles, le forum affiche une erreur claire
+  adb shell cmd connectivity airplane-mode enable; sleep 3
+  restart
+  tap_tab "Parcours" && shot c21-hors-ligne-parcours
+  restart
+  scroll_to_and_tap "Forum"; sleep 4; shot c22-hors-ligne-forum
+  adb shell cmd connectivity airplane-mode disable; sleep 5
+  check_crash "hors ligne"
+
+  # 7. Déconnexion, reconnexion, suppression du compte
+  restart
+  scroll_to_and_tap "Mon compte"
+  scroll_to_and_tap "Se déconnecter"; sleep 2; shot c23-deconnecte
+  type_into "E-mail" "ana@recette.test"; type_into "Mot de passe" "recette123"
+  tap_text "Se connecter"; sleep 3; shot c24-reconnecte
+  expect_text "Se déconnecter"
+  scroll_to_and_tap "Supprimer mon compte"
+  type_into "Mot de passe" "recette123"
+  scroll_to_and_tap "Supprimer mon compte"; sleep 3; shot c25-supprime
+  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/v1/account/login" -H 'content-type: application/json' --data '{"email":"ana@recette.test","password":"recette123"}')
+  [ "$code" = "401" ] && echo "OK : compte bien supprimé côté serveur" || { echo "ÉCHEC : connexion encore possible ($code)"; FAILED=1; }
+  check_crash "suppression"
+
+  # 8. Petit et grand écran, grande police système
+  for conf in "720x1280 320 compact" "1440x3120 560 grand"; do
+    set -- $conf
+    adb shell wm size "$1"; adb shell wm density "$2"; sleep 3
+    restart; shot "c26-$3-accueil"
+    tap_tab "Parcours" && shot "c27-$3-parcours"
+    tap_text "Interface et navigation" && tap_text "Vue d'ensemble de la façade" && shot "c28-$3-lecon"
+    scroll_to_and_tap "Lancer le quiz" && shot "c29-$3-quiz"
+    check_crash "écran $3"
+  done
+  adb shell settings put system font_scale 1.3; restart; shot c30-police-systeme-130
+  adb shell settings put system font_scale 1.0; adb shell wm size reset; adb shell wm density reset
+  check_crash "fin"
+}
+if [ "${1:-}" = "community" ]; then
+  run_community
+  ls -1 "$OUT"
+  exit $FAILED
+fi
+
 if [ "${1:-}" = "courses" ]; then
   run_courses
   ls -1 "$OUT"
