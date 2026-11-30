@@ -93,6 +93,9 @@ object SelfTest {
         }
         runBlocking { c.settings.setTextSize(TextSize.NORMAL) }
         report.appendLine()
+        // Rappel des vérifications d'environnement en fin de rapport (lisible dans la fin du journal de CI).
+        report.lines().take(4).forEach { report.appendLine("RÉSUMÉ  $it") }
+        report.appendLine("RÉSUMÉ  Captures : ${out.listFiles { f -> f.name.endsWith(".png") }?.size ?: 0}")
         report.appendLine(if (errors.isEmpty()) "RÉSULTAT : OK" else "RÉSULTAT : ${errors.size} erreur(s)\n" + errors.joinToString("\n"))
         File(out, "rapport.txt").writeText(report.toString())
         println(report)

@@ -97,7 +97,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
             // Modules Java embarqués en plus de ceux détectés : HTTPS vers le serveur (courbes elliptiques),
             // dates et nombres en français (jdk.localedata), Unsafe utilisé par certaines bibliothèques.
-            modules("jdk.crypto.ec", "jdk.localedata", "jdk.unsupported", "java.net.http", "java.naming")
+            modules("java.instrument", "jdk.crypto.ec", "jdk.localedata", "jdk.unsupported", "java.net.http", "java.naming")
             packageName = "Live Machine Academy"
             packageVersion = appVersion
             description = "Apprendre ta vraie machine de musique, leçon par leçon."
@@ -127,5 +127,13 @@ compose.desktop {
                 iconFile.set(project.file("icons/icon.png"))
             }
         }
+    }
+}
+
+// Détail de chaque test d'interface dans le journal de CI (réussi / échoué / ignoré).
+tasks.withType<Test> {
+    testLogging {
+        events("passed", "failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }

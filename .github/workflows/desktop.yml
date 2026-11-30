@@ -93,6 +93,23 @@ jobs:
           path: |
             self-test/*.png
             self-test/rapport.txt
+      - name: Captures de l'autotest versionnées (sélection)
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          D="docs/screenshots/desktop/${{ matrix.label }}"
+          rm -rf "$D" && mkdir -p "$D"
+          if [ "${{ matrix.label }}" = "linux" ]; then
+            cp self-test/860x600-electribe-*.png self-test/860x600-ableton-*.png "$D"/ 2>/dev/null || true
+          else
+            for n in accueil lecon quiz parametres lives forum; do cp "self-test/860x600-electribe-$n.png" "$D"/ 2>/dev/null || true; done
+          fi
+          cp self-test/*texte-tres-grand*.png self-test/1280x820-electribe-accueil.png self-test/rapport.txt "$D"/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          git commit -m "Captures de l'autotest PC (${{ matrix.label }}) [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 7)); done
       - name: Rassembler
         shell: bash
         run: |
