@@ -354,7 +354,7 @@ internal object AbletonLive11ModulesA {
             qz("D'où vient le signal enregistré en Resampling ?", listOf("De la sortie Master de Live", "Du micro", "Du métronome"), 0,
                 "La sortie Master de Live peut être dirigée vers une piste audio et y être enregistrée.", RESAMPLING),
             qz("Quel réglage pour des clips bien coupés en Session ?", listOf("Quantification globale autre que None", "Tempo à 120", "Warp désactivé"), 0,
-                "Réglez la quantification globale sur toute autre valeur que None.", ENREG_SESSION),
+                "Règle la quantification globale sur toute autre valeur que None.", ENREG_SESSION),
         ),
     )
 

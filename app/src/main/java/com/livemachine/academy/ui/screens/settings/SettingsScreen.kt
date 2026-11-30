@@ -1,5 +1,7 @@
 package com.livemachine.academy.ui.screens.settings
 
+import com.livemachine.academy.data.model.theName
+import com.livemachine.academy.data.model.ofName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -159,12 +161,12 @@ fun SettingsScreen(
                 Eyebrow("Progression")
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Chaque machine a sa propre sauvegarde. Seule celle de la ${MachineCatalog.byId(settings.selectedMachineId).name} sera effacée.",
+                    "Chaque machine a sa propre sauvegarde. Seule celle ${MachineCatalog.byId(settings.selectedMachineId).ofName()} sera effacée.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { confirmReset = true }) { Text("Réinitialiser la ${MachineCatalog.byId(settings.selectedMachineId).name}") }
+                OutlinedButton(onClick = { confirmReset = true }) { Text("Réinitialiser ${MachineCatalog.byId(settings.selectedMachineId).theName()}") }
             }
             SectionCard {
                 Eyebrow("Confidentialité et conditions")
@@ -191,7 +193,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Réinitialiser ?") },
-            text = { Text("Leçons, étapes, exercices, défis, ateliers, scores et erreurs à réviser de la ${MachineCatalog.byId(settings.selectedMachineId).name} seront effacés.") },
+            text = { Text("Leçons, étapes, exercices, défis, ateliers, scores et erreurs à réviser ${MachineCatalog.byId(settings.selectedMachineId).ofName()} seront effacés.") },
             confirmButton = {
                 TextButton(onClick = { viewModel.resetProgress(); confirmReset = false }) { Text("Effacer") }
             },

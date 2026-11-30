@@ -179,6 +179,12 @@ export function createAccounts({
     },
 
     /** Suppression définitive (RGPD) : mot de passe exigé. */
+    /** Vérifie le mot de passe du compte connecté (avant une action irréversible). */
+    async checkPassword(user, password) {
+      const account = await db.get('accounts', user.id);
+      return Boolean(account && typeof password === 'string' && (await verifyPassword(password, account.passwordHash)));
+    },
+
     async remove(user, input, forumHash) {
       const account = await db.get('accounts', user.id);
       if (!account || !(await verifyPassword(String(input?.password ?? ''), account.passwordHash))) return fail(401, 'bad_credentials', 'Mot de passe incorrect.');

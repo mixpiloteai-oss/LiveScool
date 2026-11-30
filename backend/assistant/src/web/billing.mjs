@@ -39,6 +39,7 @@ export function createStripeClient({ secretKey, fetchImpl = fetch }) {
     createCheckout: (params) => call('POST', 'checkout/sessions', params),
     createPortal: (params) => call('POST', 'billing_portal/sessions', params),
     getSubscription: (id) => call('GET', `subscriptions/${encodeURIComponent(id)}`),
+    cancelSubscription: (id) => call('DELETE', `subscriptions/${encodeURIComponent(id)}`),
   };
 }
 
@@ -115,8 +116,20 @@ export function createWebBilling({ db, stripe, prices, webhookSecret, baseUrl, n
       return isWebPremium(r, now()) ? r.periodEndMs : 0;
     },
 
-    async status(account) {
-      return { subscription: describeWeb(await db.get(COL, account.id), now()), plans: WEB_PLANS, configured };
+    async status(account, giftUntil = 0) {
+      return {
+        subscription: describeWeb(await db.get(COL, account.id), now()), plans: WEB_PLANS, configured,
+        gift: giftUntil > now() ? { until: giftUntil } : null,
+      };
+    },
+
+    /** Suppression du compte : l'abonnement Stripe est résilié tout de suite (plus aucun prélèvement), puis effacé. */
+    async removeAccount(accountId) {
+      const r = await db.get(COL, accountId);
+      if (r?.subscriptionId && stripe && !['canceled', 'incomplete_expired'].includes(r.status)) {
+        await stripe.cancelSubscription(r.subscriptionId);
+      }
+      await db.del(COL, accountId);
     },
 
     async checkout(account, plan, waiver) {

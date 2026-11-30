@@ -29,6 +29,9 @@ suspend fun <T> appResultOf(block: suspend () -> T): AppResult<T> =
         AppResult.Success(block())
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
+    } catch (e: java.io.IOException) {
+        AppResult.Failure(AppError.Offline)
     } catch (e: Exception) {
-        AppResult.Failure(AppError.Unexpected(e.message ?: e::class.java.simpleName))
+        // Jamais le message technique (souvent en anglais) à l'écran.
+        AppResult.Failure(AppError.Unexpected("Une erreur inattendue est survenue. Réessaie dans un instant."))
     }

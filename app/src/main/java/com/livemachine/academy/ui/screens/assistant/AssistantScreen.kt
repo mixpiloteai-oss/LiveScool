@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.assistant
 
+import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -222,7 +223,7 @@ fun AssistantScreen(
             item {
                 SectionCard {
                     Text(
-                        viewModel.lesson?.let { "Contexte : leçon « ${it.title} »." } ?: "Contexte : ta ${machine.name}.",
+                        viewModel.lesson?.let { "Contexte : leçon « ${it.title} »." } ?: "Contexte : ${machine.yourName()}.",
                         style = MaterialTheme.typography.labelLarge,
                     )
                     Spacer(Modifier.height(4.dp))

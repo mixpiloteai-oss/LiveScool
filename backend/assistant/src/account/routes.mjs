@@ -20,7 +20,7 @@ export const bearer = (req) => {
  * - PUT  /v1/sync/progress            (Bearer) { machineId, data }
  * Retourne false si le chemin n'est pas concerné.
  */
-export async function handleAccount({ req, path, url, accounts, account, forum, lives = null, limiter, ip, send, error, log }) {
+export async function handleAccount({ req, path, url, accounts, account, forum, lives = null, webBilling = null, contest = null, limiter, ip, send, error, log }) {
   if (!path.startsWith('/v1/account/') && path !== '/v1/sync/progress') return false;
   if (!accounts) { error(503, 'accounts_disabled', 'Comptes non configurés sur ce serveur.'); return true; }
   if (!limiter(ip)) { error(429, 'rate_limited', 'Trop de demandes : réessaie dans quelques minutes.'); return true; }
@@ -48,6 +48,16 @@ export async function handleAccount({ req, path, url, accounts, account, forum, 
         if (!needAccount()) break;
         const b = await body();
         if (!b) break;
+        // Mot de passe vérifié avant toute résiliation : on ne résilie pas l'abonnement sur une demande refusée.
+        if (!(await accounts.checkPassword(account, b.password))) { error(401, 'bad_credentials', 'Mot de passe incorrect.'); break; }
+        if (webBilling) {
+          try { await webBilling.removeAccount(account.id); } catch (e) {
+            log.warn?.(`suppression : résiliation Stripe impossible (${e.message})`);
+            error(502, 'billing_unavailable', 'Résiliation de l\'abonnement impossible pour le moment : réessaie dans quelques minutes.');
+            break;
+          }
+        }
+        if (contest) await contest.removeAccount(account.id);
         const r = await accounts.remove(account, b, forum?.hashOf?.(`acct:${account.id}`));
         if (r.ok && lives && forum?.hashOf) await lives.removeAccountContent(account.id, forum.hashOf(`acct:${account.id}`));
         reply(r);

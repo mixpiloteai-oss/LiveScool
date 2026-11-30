@@ -64,3 +64,31 @@ enum class MachineCategory(val label: String) {
  * [fileName] : nom du PDF à déposer dans docs/manual/ ; [title] : document du fabricant à fournir.
  */
 data class ManualSpec(val fileName: String, val title: String)
+
+// ---- Articles devant le nom d'une machine (élision française) ----
+// « l'Electribe », « de l'OP-1 field », « ton Hydrasynth Desktop », « la Digitakt II » ; logiciel sans article :
+// « Ableton Live 12 », « d'Ableton Live 12 ».
+private fun MachineProfile.startsWithVowel(): Boolean =
+    name.firstOrNull()?.lowercaseChar()?.let { it in "aeiouyhàâäéèêëîïôöùûü" } == true
+
+private fun String.cap(cap: Boolean) = if (cap) replaceFirstChar { it.uppercaseChar() } else this
+
+/** « la Digitakt II », « l'Electribe Sampler 2 », « Ableton Live 12 ». */
+fun MachineProfile.theName(cap: Boolean = false): String = when {
+    category == MachineCategory.SOFTWARE -> name
+    startsWithVowel() -> "l'$name".cap(cap)
+    else -> "la $name".cap(cap)
+}
+
+/** « de la Digitakt II », « de l'Electribe Sampler 2 », « d'Ableton Live 12 ». */
+fun MachineProfile.ofName(cap: Boolean = false): String = when {
+    category == MachineCategory.SOFTWARE -> (if (startsWithVowel()) "d'$name" else "de $name").cap(cap)
+    startsWithVowel() -> "de l'$name".cap(cap)
+    else -> "de la $name".cap(cap)
+}
+
+/** « ta Digitakt II », « ton Electribe Sampler 2 ». */
+fun MachineProfile.yourName(cap: Boolean = false): String = (if (startsWithVowel()) "ton $name" else "ta $name").cap(cap)
+
+/** « ma Digitakt II », « mon Electribe Sampler 2 ». */
+fun MachineProfile.myName(cap: Boolean = false): String = (if (startsWithVowel()) "mon $name" else "ma $name").cap(cap)

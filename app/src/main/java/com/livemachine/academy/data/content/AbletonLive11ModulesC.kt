@@ -69,7 +69,7 @@ internal object AbletonLive11ModulesC {
             qz("Que n'enregistre PAS l'enregistrement Session → Arrangement ?", listOf("Les clips lancés", "Les mouvements de mixage", "De nouvelles données audio"), 2,
                 "L'enregistrement n'a pas créé de nouvelles données audio, uniquement des clips.", SESSION_ARR),
             qz("Comment terminer l'enregistrement ?", listOf("Recliquer sur le bouton ou arrêter la lecture", "Fermer Live", "Touche A"), 0,
-                "Appuyez à nouveau sur le bouton d'enregistrement d'Arrangement, ou arrêtez la lecture.", SESSION_ARR),
+                "Appuie à nouveau sur le bouton d'enregistrement d'Arrangement, ou arrête la lecture.", SESSION_ARR),
             qz("Que fait Capturer et insérer Scène ?", listOf("Copie les clips en cours dans une nouvelle scène", "Exporte en WAV", "Supprime la scène"), 0,
                 "Elle place des copies des clips en train de tourner dans une nouvelle scène.", CAPTURER_SCENE),
             qz("Les changements de tempo inclus dans le nom des scènes sont-ils enregistrés ?", listOf("Oui", "Non", "Seulement en MIDI"), 0,
@@ -115,7 +115,7 @@ internal object AbletonLive11ModulesC {
             qz("Que fait Consolider ?", listOf("Remplace la sélection par un nouveau clip", "Exporte le morceau", "Supprime les clips"), 0,
                 "La commande Consolider remplace le contenu sélectionné par un nouveau clip.", CONSOLIDER),
             qz("Comment créer un fondu enchaîné ?", listOf("Tirer une poignée de fondu au-delà du bord de l'autre clip", "Double-clic sur la piste", "Touche F seule"), 0,
-                "Tirez une poignée de fondu au-delà du bord de l'autre clip.", FONDUS),
+                "Tire une poignée de fondu au-delà du bord de l'autre clip.", FONDUS),
             qz("Dupliquer Zone temporelle…", listOf("Allonge l'Arrangement de la durée de la sélection", "Ne touche qu'une piste", "Exporte la zone"), 0,
                 "L'Arrangement est allongé de la durée de la sélection.", ZONE),
         ),
@@ -157,7 +157,7 @@ internal object AbletonLive11ModulesC {
             qz("Où sont les boutons Repère précédent et suivant ?", listOf("Sous le bouton Set", "Dans le navigateur", "Dans les Préférences"), 0,
                 "Les boutons Repère Précédent et Repère Suivant sont sous le bouton Set.", REPERES),
             qz("Comment sauter à un repère ?", listOf("Cliquer dessus", "Double-clic sur le tempo", "Touche B"), 0,
-                "Vous pouvez sauter à un repère en cliquant dessus.", REPERES),
+                "Tu peux sauter à un repère en cliquant dessus.", REPERES),
         ),
     )
 
@@ -199,11 +199,11 @@ internal object AbletonLive11ModulesC {
             qz("Que montre l'indicateur RMS ?", listOf("Une meilleure idée de l'intensité perçue", "Les changements brusques", "Le tempo"), 0,
                 "Les indicateurs RMS donnent une meilleure impression de l'intensité du son.", MELANGEUR),
             qz("Comment recentrer le panoramique ?", listOf("Clic sur son triangle", "Double-clic sur le clip", "Touche S"), 0,
-                "Cliquez sur le triangle associé pour ramener la commande au centre.", MELANGEUR),
+                "Clique sur le triangle associé pour ramener la commande au centre.", MELANGEUR),
             qz("Une piste de groupe peut-elle contenir des clips ?", listOf("Oui", "Non", "Seulement MIDI"), 1,
                 "Les pistes de groupe ne peuvent pas contenir de clips.", GROUPES),
             qz("Où trouve-t-on Grouper Pistes ?", listOf("Menu Édition", "Menu Aide", "Navigateur"), 0,
-                "Exécutez la commande Grouper Pistes du menu Édition.", GROUPES),
+                "Exécute la commande Grouper Pistes du menu Édition.", GROUPES),
         ),
     )
 
@@ -336,7 +336,7 @@ internal object AbletonLive11ModulesC {
             qz("Que fait Legato ?", listOf("Reprend la position de lecture du clip précédent de la piste", "Ralentit le clip", "Coupe la piste"), 0,
                 "Un clip en Legato reprend la position de lecture de l'autre clip de la piste.", LEGATO),
             qz("Pour utiliser la quantification de la barre de contrôle, on choisit…", listOf("Global", "None", "1 Bar"), 0,
-                "Choisissez « Global » pour utiliser la quantification globale.", QUANTIF_LANCEMENT),
+                "Choisis « Global » pour utiliser la quantification globale.", QUANTIF_LANCEMENT),
         ),
     )
 

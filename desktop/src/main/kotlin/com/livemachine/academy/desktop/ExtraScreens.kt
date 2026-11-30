@@ -1,5 +1,8 @@
 package com.livemachine.academy.desktop
 
+import com.livemachine.academy.data.model.ofName
+import com.livemachine.academy.data.model.yourName
+import com.livemachine.academy.data.model.myName
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -148,7 +151,7 @@ fun LivesScreen(c: DesktopContainer, nav: Nav) {
                 FilterChip(selected = sort == "recent", onClick = { sort = "recent" }, label = { Text("Récents") })
                 FilterChip(selected = sort == "top", onClick = { sort = "top" }, label = { Text("Les plus likés") })
                 FilterChip(selected = sort == "contest", onClick = { sort = "contest" }, label = { Text("Concours du mois") })
-                FilterChip(selected = mine, onClick = { mine = !mine }, label = { Text("Ma ${machine.name}") })
+                FilterChip(selected = mine, onClick = { mine = !mine }, label = { Text(machine.myName(cap = true)) })
             }
         }
         item {
@@ -328,7 +331,7 @@ fun LiveScreen(c: DesktopContainer, nav: Nav, id: String) {
                                     Desktop.getDesktop().open(f)
                                 }
                             }
-                            notice = result.exceptionOrNull()?.let { "Lecture impossible : ${it.message}" }
+                            notice = result.exceptionOrNull()?.let { if (it is java.io.IOException) "Téléchargement impossible : vérifie ta connexion." else "Lecture impossible : aucun lecteur audio trouvé sur cet ordinateur." }
                             opening = false
                         }
                     }) { Text(if (opening) "Téléchargement…" else "▶ Écouter") }
@@ -404,7 +407,7 @@ fun AudioScreen(c: DesktopContainer, nav: Nav) {
         if (!c.online) { item { EmptyState("Analyse non configurée", "Cette version n'a pas l'adresse du serveur.") }; return@Page }
         item {
             Text(
-                "Importe un extrait WAV/AIFF ou enregistre ta ${machine.name} au micro (${AudioClipRules.MIN_SECONDS} à ${AudioClipRules.MAX_SECONDS} s). " +
+                "Importe un extrait WAV/AIFF ou enregistre ${machine.yourName()} au micro (${AudioClipRules.MIN_SECONDS} à ${AudioClipRules.MAX_SECONDS} s). " +
                     "Le serveur mesure tempo, kick, graves, énergie et breaks, puis l'IA donne des conseils à partir des seules mesures.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -688,7 +691,7 @@ fun PrivacyScreen(c: DesktopContainer, nav: Nav) {
                         scope.launch {
                             photoFile(machine.id).delete()
                             c.photoStore.edit { p -> machine.identifiableControls.forEach { p.remove(markKey(machine.id, it.id)) } }
-                            info = "Photo et repères de la ${machine.name} supprimés."
+                            info = "Photo et repères ${machine.ofName()} supprimés."
                         }
                     }) { Text("Supprimer la photo") }
                     OutlinedButton(onClick = { scope.launch { c.installId.reset(); info = "Identifiant d'installation réinitialisé." } }) { Text("Réinitialiser l'identifiant") }

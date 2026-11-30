@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.challenges
 
+import com.livemachine.academy.data.model.theName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -92,7 +93,7 @@ fun ChallengesScreen(
             if (state.challenges.isEmpty()) {
                 item {
                     Text(
-                        "Pas encore de défis pour la ${state.machine.name} : ils arriveront avec son parcours.",
+                        "Pas encore de défis pour ${state.machine.theName()} : ils arriveront avec son parcours.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

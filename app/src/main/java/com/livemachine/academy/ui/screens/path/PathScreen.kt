@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.path
 
+import com.livemachine.academy.data.model.ofName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,7 +52,7 @@ fun PathScreen(
                 item {
                     AwaitingManualNotice(
                         message = "Aucun module pour l'instant : le parcours sera construit à partir du manuel officiel " +
-                            "de la ${state.machine.name}, pages citées.",
+                            "${state.machine.ofName()}, pages citées.",
                     )
                 }
             }

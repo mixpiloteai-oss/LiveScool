@@ -1,5 +1,6 @@
 package com.livemachine.academy.desktop
 
+import com.livemachine.academy.data.model.ofName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -134,7 +135,7 @@ fun HomeScreen(c: DesktopContainer, nav: Nav) {
                         Text(if (next != null) "Continuer : ${next.title}" else "Voir le parcours")
                     }
                 } else {
-                    Text("Le parcours de la ${machine.name} sera rédigé à partir de son manuel officiel.")
+                    Text("Le parcours ${machine.ofName()} sera rédigé à partir de son manuel officiel.")
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = { nav.go(Screen.Machine) }) { Text("Voir la fiche machine") }
                 }
@@ -528,7 +529,7 @@ fun SettingsScreen(c: DesktopContainer, nav: Nav) {
             }
         }
         item {
-            Section("Progression de la ${machine.name}") {
+            Section("Progression ${machine.ofName()}") {
                 if (confirmReset) {
                     Text("Effacer la progression de cette machine sur ce PC ?")
                     Row {

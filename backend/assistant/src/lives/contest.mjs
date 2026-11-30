@@ -106,6 +106,9 @@ export function createContest({ db, now = () => Date.now(), log = console }) {
     closePrevious,
     standings,
 
+    /** Suppression du compte : les mois offerts sont effacés. */
+    removeAccount: (accountId) => db.del('premium_grants', accountId),
+
     /** Fin de la période Premium offerte (ms), 0 si aucune. */
     async premiumUntil(accountId) {
       if (!accountId) return 0;

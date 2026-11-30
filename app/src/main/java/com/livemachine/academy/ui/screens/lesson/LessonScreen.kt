@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.lesson
 
+import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -163,7 +164,7 @@ fun LessonScreen(
                         Eyebrow("Repère sur ta photo")
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Trouve ces commandes sur la photo de ta ${viewModel.machine.name}, puis sur la machine elle-même.",
+                            "Trouve ces commandes sur la photo de ${viewModel.machine.yourName()}, puis sur la machine elle-même.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Spacer(Modifier.height(6.dp))

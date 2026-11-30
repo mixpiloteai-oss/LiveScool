@@ -34,7 +34,7 @@ class AudioDecoder(private val context: Context) {
             val codec = try {
                 MediaCodec.createDecoderByType(mime).apply { configure(format, null, null, 0) }
             } catch (e: Exception) {
-                throw UnsupportedAudioException("Format audio non pris en charge par ce téléphone ($mime).")
+                throw UnsupportedAudioException("Format audio non pris en charge par ce téléphone.")
             }
             var sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)

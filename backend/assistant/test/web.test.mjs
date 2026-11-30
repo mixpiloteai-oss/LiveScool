@@ -139,3 +139,24 @@ test('paiement fermé tant que Stripe n\'est pas configuré', async () => {
   assert.equal(billing.configured, false);
   assert.equal((await billing.checkout({ id: 'a', email: 'a@b.fr' }, 'monthly', true)).code, 'billing_not_configured');
 });
+
+test('suppression du compte : abonnement Stripe résilié et données d\'abonnement effacées', async () => {
+  const s = await serve();
+  try {
+    const reg = await s.call('POST', '/v1/account/register', { body: { email: 'z@b.fr', password: 'motdepasse1', pseudo: 'Zed' } });
+    const { token } = reg.json;
+    const accountId = reg.json.account.id;
+    const end = Math.floor(Date.now() / 1000) + 30 * 86400;
+    s.stripe.subs.set('sub_9', { id: 'sub_9', customer: 'cus_9', status: 'active', metadata: { accountId }, items: { data: [{ current_period_end: end, price: { id: 'price_m' } }] } });
+    let cancelled = null;
+    s.stripe.cancelSubscription = async (id) => { cancelled = id; return { id, status: 'canceled' }; };
+    const ev = JSON.stringify({ type: 'customer.subscription.created', data: { object: { id: 'sub_9', metadata: { accountId } } } });
+    await s.call('POST', '/v1/web/stripe/webhook', { raw: ev, headers: { 'stripe-signature': sign(ev) } });
+    // mauvais mot de passe : rien n'est résilié
+    assert.equal((await s.call('POST', '/v1/account/delete', { token, body: { password: 'faux12345' } })).status, 401);
+    assert.equal(cancelled, null);
+    assert.equal((await s.call('POST', '/v1/account/delete', { token, body: { password: 'motdepasse1' } })).status, 200);
+    assert.equal(cancelled, 'sub_9');
+    assert.equal(await s.db.get('web_subscriptions', accountId), null);
+  } finally { s.close(); }
+});

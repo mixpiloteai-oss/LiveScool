@@ -1,5 +1,6 @@
 package com.livemachine.academy.desktop
 
+import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -128,7 +129,7 @@ fun AssistantScreen(c: DesktopContainer, nav: Nav, lessonId: String?) {
         LazyColumn(Modifier.weight(1f).padding(horizontal = 24.dp), state = list, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 Text(
-                    (lesson?.let { "Contexte : leçon « ${it.title} ». " } ?: "Contexte : ta ${machine.name}. ") +
+                    (lesson?.let { "Contexte : leçon « ${it.title} ». " } ?: "Contexte : ${machine.yourName()}. ") +
                         "Réponses générées par IA à partir des leçons et du manuel cité ; les idées créatives sont des suggestions.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -242,7 +243,7 @@ fun ForumScreen(c: DesktopContainer, nav: Nav) {
         when {
             loading -> item { Text("Chargement…") }
             error != null -> item { Column { Text(error.orEmpty(), color = MaterialTheme.colorScheme.error); TextButton(onClick = { refreshKey++ }) { Text("Réessayer") } } }
-            topics.isEmpty() -> item { EmptyState("Aucun sujet", "Lance la première discussion sur ta ${machine.name}.") }
+            topics.isEmpty() -> item { EmptyState("Aucun sujet", "Lance la première discussion sur ${machine.yourName()}.") }
             else -> items(topics, key = { it.id }) { t ->
                 SectionCard(onClick = { nav.go(Screen.Topic(t.id)) }) {
                     val badges = listOfNotNull(if (t.pinned) "Épinglé" else null, if (t.locked) "Verrouillé" else null, t.style)

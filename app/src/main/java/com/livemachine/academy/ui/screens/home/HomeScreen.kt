@@ -1,5 +1,7 @@
 package com.livemachine.academy.ui.screens.home
 
+import com.livemachine.academy.data.model.ofName
+import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
@@ -129,7 +131,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         if (machine.hasCourse) "Lis la leçon sur ton téléphone, puis refais chaque étape sur ta vraie ${machine.name}."
-                        else "Le parcours de la ${machine.name} sera rédigé à partir de son manuel officiel.",
+                        else "Le parcours ${machine.ofName()} sera rédigé à partir de son manuel officiel.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     if (machine.hasCourse) {
@@ -167,7 +169,7 @@ fun HomeScreen(
             if (state.reviewCount > 0) {
                 item { Shortcut(Icons.Outlined.Replay, "Réviser mes erreurs", "${state.reviewCount} question(s) à revoir", onOpenReview) }
             }
-            item { Shortcut(Icons.Outlined.AutoAwesome, "Assistant IA", "Questions sur ta ${state.machine.name}, idées de live", onOpenAssistant) }
+            item { Shortcut(Icons.Outlined.AutoAwesome, "Assistant IA", "Questions sur ${state.machine.yourName()}, idées de live", onOpenAssistant) }
             item { Shortcut(Icons.Outlined.GraphicEq, "Analyse audio IA", "Tempo, kick, breaks et conseils sur ton extrait", onOpenAudio) }
             item { Shortcut(Icons.Outlined.LibraryMusic, "Lives de la communauté", "Écoute, partage ton live, likes et commentaires", onOpenLives) }
             item { Shortcut(Icons.Outlined.Forum, "Forum", "Échange avec la communauté ${state.machine.name}", onOpenForum) }
@@ -179,7 +181,7 @@ fun HomeScreen(
             } else if (state.challenges.isNotEmpty()) {
                 item { Shortcut(Icons.Outlined.EmojiEvents, "Défis par style", "Un défi pour chaque style de ta machine", onOpenChallenges) }
             }
-            item { Shortcut(Icons.Outlined.Tune, "La machine", "Fiche de ta ${state.machine.name}", onOpenMachine) }
+            item { Shortcut(Icons.Outlined.Tune, "La machine", "Fiche de ${state.machine.yourName()}", onOpenMachine) }
             item {
                 SectionCard {
                     Eyebrow("Styles visés", color = MaterialTheme.colorScheme.secondary)

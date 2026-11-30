@@ -356,7 +356,7 @@ object Module9Content {
                 listOf("Bouton Exit", "Bouton Write", "Éteindre la machine"), 0, "Le bouton Exit referme la fenêtre du message.", OM_ERREURS),
             q("$M-l5-q2", "Que signifie « Protected » ?",
                 listOf("La carte est protégée en écriture", "Le pattern est verrouillé", "La mémoire est pleine"), 0,
-                "Vous essayez de sauvegarder sur une carte protégée.", OM_ERREURS),
+                "Tu essaies de sauvegarder sur une carte protégée.", OM_ERREURS),
             q("$M-l5-q3", "Que signifie « Memory Full » ?",
                 listOf("La carte SD est pleine", "La mémoire de la machine est insuffisante pour charger ou copier", "Trop de motion sequences"), 1,
                 "La capacité de la mémoire de l'instrument ne suffit pas pour charger ou copier les données de la carte.", OM_ERREURS),

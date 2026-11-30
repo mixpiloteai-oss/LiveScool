@@ -110,7 +110,7 @@ export function createHandler({
       try { account = await accounts.authenticate(bearer(req)); } catch (e) { log.warn?.(`auth: ${e.message}`); }
     }
     if (await handleWeb({
-      req, res, path, account, webBilling, webhookSecret: stripeWebhookSecret, limiter: webRateLimiter, ip: clientIp, send, error, log,
+      req, res, path, account, webBilling, contest, webhookSecret: stripeWebhookSecret, limiter: webRateLimiter, ip: clientIp, send, error, log,
     })) return;
     // Premium du compte : abonnement du site (Stripe) ou mois offerts (concours des lives).
     let webUntil = 0;
@@ -126,7 +126,7 @@ export function createHandler({
     if (await handleLives({
       req, res, path, url, account, lives, contest, limiter: livesRateLimiter, uploadLimiter: liveUploadLimiter, ip: clientIp, send, error, log, maxBytes: liveMaxBytes,
     })) return;
-    if (await handleAccount({ req, path, url, accounts, account, forum, lives, limiter: accountRateLimiter, ip: clientIp, send, error, log })) return;
+    if (await handleAccount({ req, path, url, accounts, account, forum, lives, webBilling, contest, limiter: accountRateLimiter, ip: clientIp, send, error, log })) return;
     if (await handleForum({
       req, path, url, installId, validInstall, forum, adminKey: forumAdminKey, limiter: forumRateLimiter, ip: clientIp, send, error, log,
       account, accountsEnabled: !!accounts,
@@ -241,7 +241,13 @@ function providerFailure(e, error, log) {
   if (e instanceof ProviderError) {
     log.warn?.(`assistant: ${e.code} (${e.message})`);
     const status = e.code === 'rate_limited' ? 429 : e.code === 'refused' ? 422 : e.code === 'provider_not_configured' ? 503 : 502;
-    return error(status, e.code, e.retryable ? 'Assistant momentanément indisponible, réessaie.' : e.message);
+    // Le détail technique reste dans les journaux du serveur ; l'utilisateur reçoit un message clair.
+    const USER_MESSAGES = {
+      provider_not_configured: 'L\'assistant n\'est pas encore activé sur le serveur.',
+      refused: 'L\'assistant ne peut pas répondre à cette demande. Reformule ta question en lien avec ta machine.',
+      provider_rejected: 'Ta demande n\'a pas pu être traitée. Reformule-la plus simplement.',
+    };
+    return error(status, e.code, e.retryable ? 'Assistant momentanément indisponible, réessaie.' : (USER_MESSAGES[e.code] ?? 'Assistant momentanément indisponible, réessaie plus tard.'));
   }
   log.error?.(`assistant: erreur inattendue ${e?.name}: ${e?.message}`);
   return error(500, 'internal', 'Erreur interne.');

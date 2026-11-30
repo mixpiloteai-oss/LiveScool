@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.lives
 
+import com.livemachine.academy.data.model.myName
 import android.app.Application
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -197,7 +198,7 @@ fun LivesScreen(
                     item { FilterChip(selected = state.sort == "recent", onClick = { viewModel.sort("recent") }, label = { Text("Récents") }) }
                     item { FilterChip(selected = state.sort == "top", onClick = { viewModel.sort("top") }, label = { Text("Les plus likés") }) }
                     item { FilterChip(selected = state.sort == "contest", onClick = { viewModel.sort("contest") }, label = { Text("Concours du mois") }) }
-                    item { FilterChip(selected = state.onlyMyMachine, onClick = { viewModel.onlyMyMachine(!state.onlyMyMachine) }, label = { Text("Ma ${machine.name}") }) }
+                    item { FilterChip(selected = state.onlyMyMachine, onClick = { viewModel.onlyMyMachine(!state.onlyMyMachine) }, label = { Text(machine.myName(cap = true)) }) }
                 }
             }
             item {

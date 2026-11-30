@@ -43,17 +43,19 @@
       show('account');
     } catch (e) { show('login'); if (token) say(e.message, true); return; }
     try {
-      const { subscription: s, configured } = await api('GET', '/v1/web/subscription');
+      const { subscription: s, configured, gift } = await api('GET', '/v1/web/subscription');
       const active = s?.active;
       $('buy').hidden = Boolean(active) || !configured;
       $('portal').hidden = !s;
-      if (!configured) $('acc-status').textContent = 'Le paiement en ligne ouvre bientôt. Ton compte est prêt.';
-      else if (active) {
+      const giftText = gift ? `Premium offert (concours des lives) jusqu'au ${fmtDate(gift.until)}.` : '';
+      if (active) {
         const plan = s.plan === 'yearly' ? 'annuel' : 'mensuel';
-        $('acc-status').textContent = s.cancelAtPeriodEnd
+        $('acc-status').textContent = (s.cancelAtPeriodEnd
           ? `Premium ${plan} résilié : actif jusqu'au ${fmtDate(s.periodEndMs)}.`
-          : `Premium ${plan} actif. Prochain renouvellement le ${fmtDate(s.periodEndMs)}.${s.test ? ' (mode test)' : ''}`;
-      } else if (s) $('acc-status').textContent = `Abonnement ${s.status}. Tu peux te réabonner ci-dessous.`;
+          : `Premium ${plan} actif. Prochain renouvellement le ${fmtDate(s.periodEndMs)}.${s.test ? ' (mode test)' : ''}`) + (giftText ? ` ${giftText}` : '');
+      } else if (giftText) $('acc-status').textContent = giftText;
+      else if (!configured) $('acc-status').textContent = 'Le paiement en ligne ouvre bientôt. Ton compte est prêt.';
+      else if (s) $('acc-status').textContent = `Abonnement ${s.status}. Tu peux te réabonner ci-dessous.`;
       else $('acc-status').textContent = 'Offre gratuite. Choisis une formule pour passer Premium.';
       return active;
     } catch (e) { $('acc-status').textContent = e.message; return false; }

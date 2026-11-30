@@ -1,5 +1,6 @@
 package com.livemachine.academy.data.content
 
+import com.livemachine.academy.data.model.yourName
 import com.livemachine.academy.data.model.IdentifiableControl
 import com.livemachine.academy.data.model.Lesson
 import com.livemachine.academy.data.model.MachineProfile
@@ -86,7 +87,7 @@ internal object DerivedExtras {
                 style = style,
                 title = "${style.label} sur ${machine.name} : ${chosen.joinToString(" + ") { it.exercise!!.title }}",
                 requiredModuleId = last.moduleId,
-                goal = "Ta ${machine.name} (${machine.typeLabel.lowercase()}) en $label : " +
+                goal = "${machine.yourName(cap = true)} (${machine.typeLabel.lowercase()}) en $label : " +
                     (guide?.role ?: machine.liveUse) + " Morceau ${profile.tempo}, d'au moins 2 minutes, joué d'une traite. " +
                     "Contrainte : ${profile.constraint}",
                 steps = listOf("Structure du morceau (${profile.tempo}) :") +

@@ -1,5 +1,7 @@
 package com.livemachine.academy.ui.screens.forum
 
+import com.livemachine.academy.data.model.ofName
+import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -78,7 +80,7 @@ fun ForumScreen(
         ) {
             item {
                 Text(
-                    "Échange avec les autres utilisateurs de la ${machine.name} : questions, patterns, idées de live.",
+                    "Échange avec les autres utilisateurs ${machine.ofName()} : questions, patterns, idées de live.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -159,7 +161,7 @@ fun ForumScreen(
                     }
                 }
                 state.topics.isEmpty() -> item {
-                    EmptyState("Aucun sujet", "Lance la première discussion sur ta ${machine.name}${state.style?.let { " en $it" } ?: ""}.")
+                    EmptyState("Aucun sujet", "Lance la première discussion sur ${machine.yourName()}${state.style?.let { " en $it" } ?: ""}.")
                 }
                 else -> items(state.topics, key = { it.id }) { t ->
                     SectionCard(onClick = { onOpenTopic(t.id) }) {

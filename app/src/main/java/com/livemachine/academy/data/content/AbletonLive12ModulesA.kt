@@ -356,7 +356,7 @@ internal object AbletonLive12ModulesA {
             qz("Où sont rangés les samples rééchantillonnés ?", listOf("Samples/Recorded du Projet", "Sur le bureau", "Dans la bibliothèque de base"), 0,
                 "Dans le dossier Projet, sous Samples/Recorded.", RESAMPLING),
             qz("Quel réglage pour des clips bien coupés en Session ?", listOf("Quantification globale autre que None", "Tempo à 120", "Warp désactivé"), 0,
-                "Réglez la quantification globale sur toute autre valeur que None.", ENREG_SESSION),
+                "Règle la quantification globale sur toute autre valeur que None.", ENREG_SESSION),
         ),
     )
 
@@ -399,7 +399,7 @@ internal object AbletonLive12ModulesA {
             qz("Quel mode pour une boucle de batterie ?", listOf("Beats", "Aucun", "Tous pareils"), 0,
                 "Le mode Beats préserve les transitoires des boucles rythmiques.", MODES_WARP),
             qz("Comment ajouter un marqueur Warp ?", listOf("Double-clic dans la moitié haute de l'éditeur d'échantillon", "Touche B", "Menu Aide"), 0,
-                "Double-cliquez dans la moitié supérieure de l'éditeur d'échantillon.", IMPORT),
+                "Double-clique dans la moitié supérieure de l'éditeur d'échantillon.", IMPORT),
         ),
     )
 

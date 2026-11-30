@@ -56,4 +56,4 @@ Tu peux à tout moment effacer l'historique de l'assistant, ta photo et ta progr
 
 ## Sous-traitants
 
-Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes, du forum et des lives : Google Cloud Firestore ; fichiers des lives : Google Cloud Storage. Envoi des e-mails de réinitialisation : Brevo. Publicités de l'offre gratuite : Google AdMob. Paiements : Stripe (site) et Google Play.
+Hébergeur du serveur : Google Cloud Run, région europe-west1 en Belgique (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande). Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes, du forum et des lives : Google Cloud Firestore ; fichiers des lives : Google Cloud Storage. Envoi des e-mails de réinitialisation : Brevo. Publicités de l'offre gratuite : Google AdMob. Paiements : Stripe (site) et Google Play.

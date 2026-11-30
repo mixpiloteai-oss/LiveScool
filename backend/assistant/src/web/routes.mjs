@@ -30,7 +30,7 @@ const SECURITY_HEADERS = {
  * - POST /v1/web/portal (Bearer) → { url } portail client Stripe (résilier, changer de carte, factures)
  * - POST /v1/web/stripe/webhook : événements Stripe signés (Stripe-Signature)
  */
-export async function handleWeb({ req, res, path, account, webBilling, webhookSecret, limiter, ip, send, error, log }) {
+export async function handleWeb({ req, res, path, account, webBilling, contest = null, webhookSecret, limiter, ip, send, error, log }) {
   if (req.method === 'GET' && FILES[path]) {
     const [name, type] = FILES[path];
     res.writeHead(200, { 'content-type': type, 'cache-control': name === 'index.html' ? 'no-cache' : 'public, max-age=300', ...SECURITY_HEADERS });
@@ -62,7 +62,7 @@ export async function handleWeb({ req, res, path, account, webBilling, webhookSe
   const reply = (r) => (r.ok ? send(200, r.value) : error(r.status, r.code, r.message));
   try {
     switch (`${req.method} ${path}`) {
-      case 'GET /v1/web/subscription': send(200, await webBilling.status(account)); break;
+      case 'GET /v1/web/subscription': send(200, await webBilling.status(account, contest ? await contest.premiumUntil(account.id) : 0)); break;
       case 'POST /v1/web/checkout': {
         const b = await readJson(req, 4096);
         if (!b.ok) { error(400, 'invalid_request', 'JSON invalide.'); break; }

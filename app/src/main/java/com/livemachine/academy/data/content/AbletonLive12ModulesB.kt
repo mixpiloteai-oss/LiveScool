@@ -419,7 +419,7 @@ internal object AbletonLive12ModulesB {
             qz("Quelle touche affiche le mode d'automation ?", listOf("A", "B", "Tab"), 0,
                 "Le mode d'automation se commute avec le bouton dédié ou la touche A.", AUTO_DESSIN),
             qz("Hors mode Dessin, cliquer sur un segment d'enveloppe…", listOf("Crée un point de jonction", "Supprime l'automation", "Lance la lecture"), 0,
-                "Cliquez sur un segment de ligne pour créer un nouveau point de jonction.", AUTO_DESSIN),
+                "Clique sur un segment de ligne pour créer un nouveau point de jonction.", AUTO_DESSIN),
             qz("Que faire quand un paramètre automatisé a été bougé à la main ?", listOf("Réactiver l'automation", "Redémarrer Live", "Supprimer la piste"), 0,
                 "Le bouton Réactiver l'automation remet les commandes dans leur état enregistré.", AUTO_DESSIN),
             qz("Où dessine-t-on l'automation propre à un clip ?", listOf("Onglet Enveloppes de la fenêtre Clip", "Navigateur", "Réglages"), 0,

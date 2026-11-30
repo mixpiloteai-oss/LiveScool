@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.audio
 
+import com.livemachine.academy.data.model.yourName
 import android.Manifest
 import android.media.MediaPlayer
 import android.net.Uri
@@ -141,6 +142,10 @@ class AudioAnalysisViewModel(
                 _state.update { it.copy(error = "Autorise le micro pour enregistrer un extrait.") }
             } catch (e: UnsupportedAudioException) {
                 _state.update { it.copy(error = e.message) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(error = "Enregistrement impossible : vérifie que le micro n'est pas utilisé par une autre appli.") }
             } finally {
                 _state.update { it.copy(recording = false) }
             }
@@ -286,7 +291,7 @@ fun AudioAnalysisScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Importe un morceau ou enregistre un extrait de ta ${machine.name} (5 à ${AudioClipRules.MAX_SECONDS} s). " +
+                "Importe un morceau ou enregistre un extrait de ${machine.yourName()} (5 à ${AudioClipRules.MAX_SECONDS} s). " +
                     "Rien n'est envoyé tant que tu n'as pas validé l'envoi.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
