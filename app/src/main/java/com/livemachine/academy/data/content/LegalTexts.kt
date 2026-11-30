@@ -5,7 +5,7 @@ package com.livemachine.academy.data.content
 data class LegalSection(val title: String, val text: String)
 
 object LegalTexts {
-    const val UPDATED = "29 novembre 2026"
+    const val UPDATED = "30 novembre 2026"
 
     val privacy: List<LegalSection> = listOf(
         LegalSection("Qui est responsable ?", "L'éditeur de Live Machine Academy : [À COMPLÉTER : nom ou raison sociale de l'éditeur, adresse]. Contact pour toute question ou demande sur tes données : [À COMPLÉTER : adresse e-mail de contact]."),

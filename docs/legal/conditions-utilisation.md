@@ -1,6 +1,6 @@
 # Conditions d'utilisation — Live Machine Academy
 
-Dernière mise à jour : 29 novembre 2026
+Dernière mise à jour : 30 novembre 2026
 
 ## Objet
 

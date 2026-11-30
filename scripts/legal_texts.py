@@ -3,7 +3,7 @@
 Usage : python3 scripts/legal_texts.py   (depuis la racine du dépôt)"""
 import json, pathlib
 
-UPDATED = "29 novembre 2026"
+UPDATED = "30 novembre 2026"
 EDITOR = "[À COMPLÉTER : nom ou raison sociale de l'éditeur, adresse]"
 CONTACT = "[À COMPLÉTER : adresse e-mail de contact]"
 
