@@ -266,7 +266,7 @@ private fun FlaggedCard(f: FlaggedItem, enabled: Boolean, onAction: (String) -> 
     var confirmDelete by rememberSaveable(f.id) { mutableStateOf(false) }
     SectionCard {
         Eyebrow(
-            KIND_LABELS.getValue(f.kind) + " · ${f.machineId} · ${f.reports} signalement${if (f.reports > 1) "s" else ""}" +
+            KIND_LABELS.getValue(f.kind) + " · ${com.livemachine.academy.data.content.MachineCatalog.byId(f.machineId).name} · ${f.reports} signalement${if (f.reports > 1) "s" else ""}" +
                 if (f.hidden) " · masqué" else "",
             color = if (f.hidden) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
         )

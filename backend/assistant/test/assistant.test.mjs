@@ -139,3 +139,13 @@ test('fournisseur « test » réservé au serveur de recette', async () => {
   const p = await createProvider('test', { LMA_TEST_SERVER: '1' });
   assert.match((await p.complete({})).text, /recette/);
 });
+
+test('limiteur : fenêtre glissante et oubli des adresses inactives', async () => {
+  const { createRateLimiter } = await import('../src/app.mjs');
+  let t = 0;
+  const lim = createRateLimiter({ max: 2, windowMs: 1000, now: () => t });
+  assert.equal(lim('a'), true); assert.equal(lim('a'), true); assert.equal(lim('a'), false);
+  t = 1500;
+  assert.equal(lim('b'), true); // déclenche le nettoyage
+  assert.equal(lim('a'), true); // fenêtre expirée
+});

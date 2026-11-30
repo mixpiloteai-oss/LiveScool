@@ -530,7 +530,7 @@ fun AdminScreen(c: DesktopContainer, nav: Nav) {
                 items(flagged.toList(), key = { it.id }) { f ->
                     SectionCard {
                         val kindLabel = mapOf("topic" to "Sujet", "reply" to "Réponse", "live" to "Live", "live_comment" to "Commentaire de live")[f.kind] ?: f.kind
-                        Eyebrow("$kindLabel · ${f.machineId} · ${f.reports} signalement(s)${if (f.hidden) " · masqué" else ""}", color = MaterialTheme.colorScheme.secondary)
+                        Eyebrow("$kindLabel · ${c.course.machine(f.machineId).name} · ${f.reports} signalement(s)${if (f.hidden) " · masqué" else ""}", color = MaterialTheme.colorScheme.secondary)
                         if (f.kind == "reply" || f.kind == "live_comment") Text("Dans « ${f.topicTitle} »", style = MaterialTheme.typography.labelMedium)
                         f.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                         Text(f.body)

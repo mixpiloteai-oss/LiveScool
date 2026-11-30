@@ -17,8 +17,14 @@ export const AUDIO_BODY_MAX_BYTES = 6 * 1024 * 1024;
 /** Limite simple par adresse IP (mémoire du processus). À remplacer par un compte/jeton quand il existera. */
 export function createRateLimiter({ max = 20, windowMs = 10 * 60 * 1000, now = () => Date.now() } = {}) {
   const hits = new Map();
+  let lastSweep = now();
   return (key) => {
     const t = now();
+    // Nettoyage périodique : les adresses inactives sont oubliées (sinon la mémoire grossit sans fin).
+    if (t - lastSweep > windowMs) {
+      lastSweep = t;
+      for (const [k, list] of hits) if (!list.length || t - list[list.length - 1] >= windowMs) hits.delete(k);
+    }
     const recent = (hits.get(key) ?? []).filter((x) => t - x < windowMs);
     if (recent.length >= max) { hits.set(key, recent); return false; }
     recent.push(t);
