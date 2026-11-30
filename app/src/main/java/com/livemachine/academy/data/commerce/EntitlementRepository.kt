@@ -52,9 +52,9 @@ class RemoteEntitlementRepository(
     private val installIds: InstallIdRepository,
     private val baseUrl: String,
     private val publicKey: String,
-    private val clock: () -> Long = System::currentTimeMillis,
     /** Session du compte connecté : l'abonnement acheté sur le site est attaché au compte. */
     private val sessionToken: suspend () -> String? = { null },
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : EntitlementRepository {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
