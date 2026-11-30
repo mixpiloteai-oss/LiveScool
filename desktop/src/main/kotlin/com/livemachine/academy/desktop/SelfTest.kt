@@ -23,7 +23,8 @@ import java.util.Collections
 object SelfTest {
     private val sizes = listOf(1280 to 820, 1024 to 700, 860 to 600)
 
-    fun run(out: File): Int {
+    /** [quick] : un seul écran et une seule taille (vérification d'une installation). */
+    fun run(out: File, quick: Boolean = false): Int {
         out.mkdirs()
         val data = File(out, "data").apply { deleteRecursively(); mkdirs() }
         System.setProperty("lma.dataDir", data.absolutePath)
@@ -45,16 +46,18 @@ object SelfTest {
         if (java.text.SimpleDateFormat("MMMM", java.util.Locale.FRANCE).format(java.util.Date(0)) != "janvier") errors += "Données de langue française absentes (jdk.localedata)"
 
         val c = DesktopContainer()
-        val machines = listOf(MachineCatalog.ELECTRIBE_ID, "elektron-digitakt-ii", "ableton-live-12", "akai-mpc-one-plus")
+        val machines = (if (quick) listOf(MachineCatalog.ELECTRIBE_ID) else listOf(MachineCatalog.ELECTRIBE_ID, "elektron-digitakt-ii", "ableton-live-12", "akai-mpc-one-plus"))
             .filter { id -> MachineCatalog.all.any { it.id == id } }
-        for ((w, h) in sizes) {
+        for ((w, h) in if (quick) sizes.take(1) else sizes) {
             for (machineId in machines) {
                 runBlocking { c.settings.setSelectedMachine(machineId) }
                 val m = c.course.machine(machineId)
                 val module = m.modules.firstOrNull()
                 val lesson = module?.lessons?.firstOrNull()
                 val screens = buildList {
-                    add("accueil" to Screen.Home); add("catalogue" to Screen.Catalog); add("parcours" to Screen.Path)
+                    add("accueil" to Screen.Home)
+                    if (quick) return@buildList
+                    add("catalogue" to Screen.Catalog); add("parcours" to Screen.Path)
                     if (module != null) { add("module" to Screen.Module(module.id)); add("quiz-final" to Screen.Quiz("final", module.id)) }
                     if (lesson != null) { add("lecon" to Screen.Lesson(lesson.id)); add("quiz" to Screen.Quiz("lesson", lesson.id)) }
                     add("revision" to Screen.Quiz("review", machineId))
@@ -82,6 +85,7 @@ object SelfTest {
                 }
             }
         }
+        if (quick) return finish(out, report, errors)
         // Texte « Très grand » sur la plus petite fenêtre.
         runBlocking { c.settings.setSelectedMachine(MachineCatalog.ELECTRIBE_ID); c.settings.setTextSize(TextSize.entries.last()) }
         val lesson = c.course.machine(MachineCatalog.ELECTRIBE_ID).modules.first().lessons.first()
@@ -92,6 +96,10 @@ object SelfTest {
             }
         }
         runBlocking { c.settings.setTextSize(TextSize.NORMAL) }
+        return finish(out, report, errors)
+    }
+
+    private fun finish(out: File, report: StringBuilder, errors: List<String>): Int {
         report.appendLine()
         // Rappel des vérifications d'environnement en fin de rapport (lisible dans la fin du journal de CI).
         report.lines().take(4).forEach { report.appendLine("RÉSUMÉ  $it") }

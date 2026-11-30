@@ -107,7 +107,7 @@ class Nav {
 fun main(args: Array<String>) {
     // Autotest de l'application empaquetée : affiche chaque écran et enregistre une capture (voir SelfTest.kt).
     if (args.firstOrNull() == "--self-test") {
-        kotlin.system.exitProcess(SelfTest.run(java.io.File(args.getOrNull(1) ?: "self-test")))
+        kotlin.system.exitProcess(SelfTest.run(java.io.File(args.getOrNull(1) ?: "self-test"), quick = args.getOrNull(2) == "quick"))
     }
     runApp()
 }
