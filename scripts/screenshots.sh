@@ -127,8 +127,10 @@ scroll_to() {
 # --- Test des cours de toutes les machines : catalogue, fiche, module 1, leçon 1, quiz ---
 # Les plantages sont lus dans le tampon « crash » de logcat après chaque machine.
 check_crash() {
-  local c; c=$(adb logcat -d -b crash)
-  if [ -n "$c" ]; then echo "PLANTAGE : $1"; { echo "== plantage : $1"; echo "$c" | tail -40; } >> "$OUT/diagnostic.txt"; FAILED=1; adb logcat -b crash -c; fi
+  # Seuls les plantages de NOTRE appli comptent (les applis système de l'émulateur plantent parfois).
+  local c; c=$(adb logcat -d -b crash | grep -A40 "Process: $PKG\|>>> $PKG <<<" || true)
+  if [ -n "$c" ]; then echo "PLANTAGE : $1"; { echo "== plantage : $1"; echo "$c" | tail -40; } >> "$OUT/diagnostic.txt"; FAILED=1; fi
+  adb logcat -b crash -c
 }
 test_course() {
   local name="$1" slug="$2" module="$3" lesson="$4"
@@ -175,7 +177,8 @@ API="http://localhost:8080"
 expect_text() {
   if scroll_to "$1"; then echo "OK : « $1 » affiché"; else echo "ÉCHEC : « $1 » absent"; FAILED=1; fi
 }
-type_into() { tap_text "$1" && adb shell input text "$(printf '%s' "$2" | sed 's/ /%s/g')" && sleep 1 && adb shell input keyevent KEYCODE_ESCAPE; sleep 1; }
+hide_keyboard() { adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1; }
+type_into() { tap_text "$1" && adb shell input text "$(printf '%s' "$2" | sed 's/ /%s/g')" && sleep 1; hide_keyboard; }
 api_json() { curl -s -X "$1" "$API$2" -H 'content-type: application/json' -H 'x-lma-install: 22222222-2222-4222-8222-222222222222' ${3:+-H "authorization: Bearer $3"} ${4:+--data "$4"}; }
 run_community() {
   adb logcat -b crash -c
@@ -183,8 +186,13 @@ run_community() {
   # Une deuxième personne (créée par l'API) publie un sujet et un live : servira aux likes, réponses et signalements.
   B=$(api_json POST /v1/account/register "" '{"email":"bea@recette.test","password":"recette123","pseudo":"Bea"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
   api_json POST /v1/forum/topics "$B" '{"machineId":"electribe-sampler","title":"Sujet de Bea","body":"Quel tempo pour un premier live ?","pseudo":"Bea"}' >/dev/null
-  { printf 'ID3\003\000\000\000\000\000\000'; head -c 30000 /dev/zero; } > /tmp/live.mp3
-  curl -s -X POST "$API/v1/lives?title=Live%20de%20Bea&machineId=electribe-sampler" -H "authorization: Bearer $B" -H 'content-type: application/octet-stream' --data-binary @/tmp/live.mp3 >/dev/null
+  # Vrai fichier audio (WAV, 3 s de La 440 Hz) pour tester l'écoute.
+  python3 -c "
+import math, struct, wave
+w = wave.open('/tmp/live.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
+w.writeframes(b''.join(struct.pack('<h', int(8000 * math.sin(2 * math.pi * 440 * i / 22050))) for i in range(22050 * 3)))
+w.close()"
+  curl -s -X POST "$API/v1/lives?title=Live%20de%20Bea&machineId=electribe-sampler" -H "authorization: Bearer $B" -H 'content-type: application/octet-stream' --data-binary @/tmp/live.wav >/dev/null
 
   # 1. Inscription
   restart
@@ -209,7 +217,7 @@ run_community() {
   type_into "Message" "Je cherche des conseils pour mon kick."
   tap_text "Publier"; sleep 3; shot c05-sujet-publie
   expect_text "Premier pattern hardtek"
-  tap_text "Répondre en tant que"; adb shell input text "Merci%sa%stous"; sleep 1; tap_text "Envoyer"; sleep 3; shot c06-reponse
+  tap_text "Répondre en tant que"; adb shell input text "Merci%sa%stous"; sleep 1; hide_keyboard; tap_text "Envoyer"; sleep 3; shot c06-reponse
   expect_text "Merci a tous"
   back; back
   scroll_to_and_tap "Sujet de Bea" && shot c07-sujet-autre
@@ -222,7 +230,7 @@ run_community() {
   tap_text "Live de Bea" && sleep 2 && shot c10-live
   tap_text "J'aime"; sleep 2
   tap_text "Écouter"; sleep 4; shot c11-ecoute
-  tap_text "Ton commentaire"; adb shell input text "Bravo%spour%sle%sgroove"; sleep 1; tap_text "Envoyer"; sleep 3; shot c12-commentaire
+  tap_text "Ton commentaire"; adb shell input text "Bravo%spour%sle%sgroove"; sleep 1; hide_keyboard; tap_text "Envoyer"; sleep 3; shot c12-commentaire
   expect_text "Bravo pour le groove"
   likes=$(api_json GET /v1/lives "" | python3 -c 'import json,sys; print([l["likeCount"] for l in json.load(sys.stdin)["lives"] if l["title"]=="Live de Bea"][0])')
   [ "$likes" = "1" ] && echo "OK : like enregistré côté serveur" || { echo "ÉCHEC : like non enregistré ($likes)"; FAILED=1; }
@@ -234,7 +242,7 @@ run_community() {
   # 4. Assistant IA (fournisseur de recette)
   restart
   scroll_to_and_tap "Assistant IA" && shot c14-assistant
-  tap_text "Pose ta question"; adb shell input text "Comment%sregler%sle%stempo"; sleep 1; tap_text "Envoyer"; sleep 5; shot c15-assistant-reponse
+  tap_text "Pose ta question"; adb shell input text "Comment%sregler%sle%stempo"; sleep 1; hide_keyboard; tap_text "Envoyer"; sleep 5; shot c15-assistant-reponse
   expect_text "Réponse de recette"
   check_crash "assistant"
 
@@ -244,7 +252,7 @@ run_community() {
   tap_text "Enregistrer"; sleep 2; shot c17-permission-micro
   for t in "Don’t allow" "Don't allow" "Ne pas autoriser"; do [ -n "$(coords_of "$t")" ] && tap_text "$t" && break; done
   sleep 2; shot c18-micro-refuse
-  expect_text "Autorise le micro"
+  expect_text "Micro refusé"
   adb shell pm grant "$PKG" android.permission.RECORD_AUDIO
   tap_text "Enregistrer"; sleep 7; tap_text "Arrêter"; sleep 2; shot c19-extrait
   if scroll_to "J'accepte d'envoyer"; then
@@ -268,6 +276,8 @@ run_community() {
   type_into "E-mail" "ana@recette.test"; type_into "Mot de passe" "recette123"
   tap_text "Se connecter"; sleep 3; shot c24-reconnecte
   expect_text "Se déconnecter"
+  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/v1/account/login" -H 'content-type: application/json' --data '{"email":"ana@recette.test","password":"recette123"}')
+  [ "$code" = "200" ] && echo "OK : le compte existe avant suppression" || { echo "ÉCHEC : compte introuvable avant suppression ($code)"; FAILED=1; }
   scroll_to_and_tap "Supprimer mon compte"
   type_into "Mot de passe" "recette123"
   scroll_to_and_tap "Supprimer mon compte"; sleep 3; shot c25-supprime
