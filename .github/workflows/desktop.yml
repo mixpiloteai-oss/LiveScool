@@ -175,6 +175,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          # Seulement les installeurs (pas les captures ni les rapports de test).
+          pattern: desktop-*
           merge-multiple: true
       - name: Ajouter à la Release
         env:
