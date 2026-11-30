@@ -330,7 +330,7 @@ fun AudioAnalysisScreen(
                             OutlinedButton(
                                 onClick = {
                                     stopPlayer()
-                                    if (viewModel.hasMicPermission()) viewModel.startRecording() else askMic.launch(Manifest.permission.RECORD_AUDIO)
+                                    if (viewModel.hasMicPermission()) { micDenied = false; viewModel.startRecording() } else askMic.launch(Manifest.permission.RECORD_AUDIO)
                                 },
                                 enabled = !state.sending,
                             ) {
