@@ -74,15 +74,15 @@ class DesktopUiTest {
         onNodeWithText(lesson.title).assertExists()
         if (lesson.steps.isNotEmpty()) {
             scrollTo(hasTestTag("step-0")); onNodeWithTag("step-0").performClick(); waitForIdle()
-            waitUntil(5_000) { progress().isStepDone(lesson.id, 0) }
+            waitUntil(timeoutMillis = 5_000) { progress().isStepDone(lesson.id, 0) }
         }
         lesson.exercise?.let { ex ->
             scrollTo(hasText("J'ai réussi l'exercice")); onNodeWithText("J'ai réussi l'exercice").performClick()
-            waitUntil(5_000) { ex.id in progress().completedExercises }
-            waitUntil(5_000) { onAllNodesWithText("Exercice validé (annuler)").fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(timeoutMillis = 5_000) { ex.id in progress().completedExercises }
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Exercice validé (annuler)").fetchSemanticsNodes().isNotEmpty() }
         }
         scrollTo(hasText("Marquer comme terminée")); onNodeWithText("Marquer comme terminée").performClick()
-        waitUntil(5_000) { progress().isLessonDone(lesson.id) }
+        waitUntil(timeoutMillis = 5_000) { progress().isLessonDone(lesson.id) }
         // Relecture depuis le disque par un nouveau dépôt : rien n'est perdu.
         val reread = runBlocking { DesktopContainer().progress.progressOf(electribe).first() }
         assertTrue(reread.isLessonDone(lesson.id))
@@ -92,7 +92,7 @@ class DesktopUiTest {
     fun `quiz - reponses, correction, score, puis revision de l'erreur`() = runComposeUiTest {
         val lesson = c.course.machine(electribe).modules.first().lessons.first { it.quiz.size >= 2 }
         val nav = show(Screen.Quiz("lesson", lesson.id))
-        waitUntil(5_000) { onAllNodes(hasTestTag("q0-o0")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("q0-o0")).fetchSemanticsNodes().isNotEmpty() }
         lesson.quiz.forEachIndexed { i, q ->
             // Première question volontairement fausse, les autres justes.
             val option = if (i == 0) (q.correctIndex + 1) % q.options.size else q.correctIndex
@@ -102,11 +102,11 @@ class DesktopUiTest {
         waitForIdle()
         scrollTo(hasText("Score", substring = true))
         onNodeWithText("Score : ${lesson.quiz.size - 1} / ${lesson.quiz.size}").assertExists()
-        waitUntil(5_000) { lesson.quiz.first().id in progress().wrongQuestions }
+        waitUntil(timeoutMillis = 5_000) { lesson.quiz.first().id in progress().wrongQuestions }
         assertEquals(lesson.quiz.size - 1, progress().bestQuizScores[lesson.id]?.correct)
         // La révision montre bien la question ratée (bug corrigé : elle partait d'une progression vide).
         nav.root(Screen.Quiz("review", electribe))
-        waitUntil(5_000) { onAllNodesWithText("1. ${lesson.quiz.first().prompt}").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("1. ${lesson.quiz.first().prompt}").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -114,8 +114,8 @@ class DesktopUiTest {
         show(Screen.Catalog)
         val target = MachineCatalog.byId("elektron-digitakt-ii")
         scrollTo(hasText(target.name)); onAllNodesWithText(target.name)[0].performClick()
-        waitUntil(5_000) { runBlocking { c.settings.settings.first().selectedMachineId } == target.id }
-        waitUntil(5_000) { onAllNodesWithText("Changer de machine").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { runBlocking { c.settings.settings.first().selectedMachineId } == target.id }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Changer de machine").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
