@@ -81,7 +81,13 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            rm -f docs/screenshots/*.png
+            # Chaque mode n'efface que ses propres captures (campagnes parallèles sans conflit).
+            case "${{ inputs.script_mode }}" in
+              courses) rm -f docs/screenshots/m-*.png ;;
+              community) rm -f docs/screenshots/c[0-9]*.png ;;
+              smoke) rm -f docs/screenshots/s[0-9]*.png ;;
+              *) rm -f docs/screenshots/[0-9]*.png docs/screenshots/echec-*.png ;;
+            esac
             if [ -d old-apk ]; then adb install old-apk/*.apk && bash scripts/screenshots.sh seed; fi
             adb install -r app/build/outputs/apk/${{ inputs.variant || 'debug' }}/app-${{ inputs.variant || 'debug' }}.apk
             if [ -d old-apk ]; then bash scripts/screenshots.sh verify-upgrade && adb shell pm clear com.livemachine.academy; fi
@@ -101,4 +107,4 @@ jobs:
           git add docs/screenshots
           git commit -m "Captures d'écran de l'émulateur [skip ci]" || exit 0
           # La branche a pu avancer pendant le test : on rejoue le commit des captures par-dessus.
-          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; git rebase --abort 2>/dev/null; sleep $((i * 9)); done

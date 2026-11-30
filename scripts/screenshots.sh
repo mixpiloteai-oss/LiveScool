@@ -3,6 +3,7 @@
 # Utilisé par .github/workflows/screenshots.yml (émulateur déjà démarré, APK déjà installé).
 set -u
 OUT="docs/screenshots"
+DIAG="diagnostic-${1:-parcours}.txt"
 PKG="com.livemachine.academy"
 mkdir -p "$OUT"
 FAILED=0
@@ -21,7 +22,7 @@ coords_of() {
     adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
     out=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1)
     echo "$out" | grep -q "dumped" && break
-    echo "$(date +%T) dump : $out" >> "$OUT/diagnostic.txt"
+    echo "$(date +%T) dump : $out" >> "$OUT/$DIAG"
     sleep 2
   done
   rm -f /tmp/ui.xml
@@ -46,7 +47,7 @@ PY2
 # Ferme les dialogues système « … isn't responding » (fréquents juste après le démarrage de l'émulateur).
 dismiss_system_dialogs() {
   if [ -n "$(coords_of "isn't responding")" ]; then
-    grep -o 'text="[^"]*responding[^"]*"' /tmp/ui.xml | head -1 >> "$OUT/diagnostic.txt"
+    grep -o 'text="[^"]*responding[^"]*"' /tmp/ui.xml | head -1 >> "$OUT/$DIAG"
     local wait; wait=$(coords_of "Wait")
     [ -n "$wait" ] && adb shell input tap $wait && echo "Dialogue système fermé" && sleep 2
   fi
@@ -61,7 +62,7 @@ tap_tab() {
     if [ -n "$coords" ]; then adb shell input tap $coords; sleep 2; return 0; fi
     sleep 2
   done
-  echo "ONGLET INTROUVABLE : $1"; adb exec-out screencap -p > "$OUT/echec-$(date +%H%M%S).png"; { echo "$(date +%T) introuvable"; grep -o 'text="[^"]*"' /tmp/ui.xml | head -15; } >> "$OUT/diagnostic.txt"; FAILED=1; return 1
+  echo "ONGLET INTROUVABLE : $1"; adb exec-out screencap -p > "$OUT/echec-$(date +%H%M%S).png"; { echo "$(date +%T) introuvable"; grep -o 'text="[^"]*"' /tmp/ui.xml | head -15; } >> "$OUT/$DIAG"; FAILED=1; return 1
 }
 
 # Touche le premier élément dont le texte (ou la description) contient $1.
@@ -112,7 +113,7 @@ restart() {
 # Diagnostic : activité au premier plan et plantages éventuels.
 diagnose() {
   mkdir -p "$OUT"
-  { echo "== $1"; adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity"; adb logcat -d -b crash | tail -40; } >> "$OUT/diagnostic.txt"
+  { echo "== $1"; adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity"; adb logcat -d -b crash | tail -40; } >> "$OUT/$DIAG"
 }
 
 scroll_to() {
@@ -121,7 +122,7 @@ scroll_to() {
     [ -n "$(coords_of "$1")" ] && return 0
     swipe_up
   done
-  echo "ÉLÉMENT INTROUVABLE APRÈS DÉFILEMENT : $1"; adb exec-out screencap -p > "$OUT/echec-$(date +%H%M%S).png"; { echo "$(date +%T) introuvable"; grep -o 'text="[^"]*"' /tmp/ui.xml | head -15; } >> "$OUT/diagnostic.txt"; FAILED=1; return 1
+  echo "ÉLÉMENT INTROUVABLE APRÈS DÉFILEMENT : $1"; adb exec-out screencap -p > "$OUT/echec-$(date +%H%M%S).png"; { echo "$(date +%T) introuvable"; grep -o 'text="[^"]*"' /tmp/ui.xml | head -15; } >> "$OUT/$DIAG"; FAILED=1; return 1
 }
 
 # --- Test des cours de toutes les machines : catalogue, fiche, module 1, leçon 1, quiz ---
@@ -129,7 +130,7 @@ scroll_to() {
 check_crash() {
   # Seuls les plantages de NOTRE appli comptent (les applis système de l'émulateur plantent parfois).
   local c; c=$(adb logcat -d -b crash | grep -A40 "Process: $PKG\|>>> $PKG <<<" || true)
-  if [ -n "$c" ]; then echo "PLANTAGE : $1"; { echo "== plantage : $1"; echo "$c" | tail -40; } >> "$OUT/diagnostic.txt"; FAILED=1; fi
+  if [ -n "$c" ]; then echo "PLANTAGE : $1"; { echo "== plantage : $1"; echo "$c" | tail -40; } >> "$OUT/$DIAG"; FAILED=1; fi
   adb logcat -b crash -c
 }
 test_course() {
@@ -321,7 +322,7 @@ if [ "${1:-}" = "smoke" ]; then
   tap_tab "Parcours"
   shot s2-parcours
   coords_of "rien" >/dev/null
-  { echo "== smoke : écran Parcours, tous les noeuds"; grep -o '<node [^>]*>' /tmp/ui.xml | grep -o 'text="[^"]*"\|content-desc="[^"]*"\|clickable="true"\|bounds="[^"]*"' | paste -sd' ' | sed 's/bounds=/\n/g'; } >> "$OUT/diagnostic.txt"
+  { echo "== smoke : écran Parcours, tous les noeuds"; grep -o '<node [^>]*>' /tmp/ui.xml | grep -o 'text="[^"]*"\|content-desc="[^"]*"\|clickable="true"\|bounds="[^"]*"' | paste -sd' ' | sed 's/bounds=/\n/g'; } >> "$OUT/$DIAG"
   tap_text "Interface et navigation" && shot s3-module-1
   exit 0
 fi
