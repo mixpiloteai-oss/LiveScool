@@ -14,7 +14,7 @@
 <body>
 <header class="hero">
   <div class="wrap">
-    <nav class="top"><div class="brand"><i></i>Live Machine Academy</div><a href="#abonnement">S'abonner</a></nav>
+    <nav class="top"><div class="brand"><i></i>Live Machine Academy</div><span class="navlinks"><a href="#concours">Concours</a><a href="#abonnement">S'abonner</a></span></nav>
     <h1>Apprends <em>ta vraie machine</em>, leçon par leçon.</h1>
     <p class="lead">Tu lis la leçon sur ton téléphone ou ton ordinateur, tu pratiques sur ta machine. Chaque geste vient du manuel officiel, avec la page citée. Pas de simulateur, pas de fonction inventée.</p>
     <div class="seq" aria-hidden="true">
@@ -25,7 +25,7 @@
     </div>
     <div class="seq-legend" aria-hidden="true"><span>1</span><span>5</span><span>9</span><span>13</span><span>16</span></div>
     <div class="ctas">
-      <a class="btn primary" href="https://github.com/mixpiloteai-oss/LiveScool/releases/tag/v3.0.0">Télécharger la v3.0</a>
+      <a class="btn primary" href="#telecharger">Télécharger la v3.2</a>
       <a class="btn ghost" href="#abonnement">Premium dès 5 € par mois</a>
     </div>
     <div class="facts">
@@ -107,6 +107,39 @@
           <li>Coupure nette puis reprise.</li>
         </ol>
         <p><strong>Contrainte :</strong> la ligne acide ne change jamais de notes. Tout passe par le filtre et les accents.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="concours">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" id="contest-eyebrow">Concours du mois</span>
+      <h2>Les 3 lives les plus likés gagnent du Premium.</h2>
+      <p class="lead">Publie ton live dans l'appli. À la fin de chaque mois, les 3 lives du mois les plus likés gagnent 12, 6 ou 3 mois de Premium, activés automatiquement sur le compte. Participation gratuite.</p>
+    </div>
+    <div class="prizes">
+      <div class="prize"><span class="place">1er</span><span class="months">12 mois</span><span class="what">de Premium</span></div>
+      <div class="prize"><span class="place">2e</span><span class="months">6 mois</span><span class="what">de Premium</span></div>
+      <div class="prize"><span class="place">3e</span><span class="months">3 mois</span><span class="what">de Premium</span></div>
+    </div>
+    <div class="contest-grid">
+      <div class="card">
+        <span class="tag" id="contest-when">Classement provisoire</span>
+        <h3>En tête ce mois-ci</h3>
+        <ol class="standings" id="contest-standings"><li class="muted">Aucun live classé pour l'instant. Le tien peut être le premier.</li></ol>
+      </div>
+      <div class="card">
+        <span class="tag">Règlement</span>
+        <ul class="rules">
+          <li>Seuls les lives publiés pendant le mois participent (heure de Paris).</li>
+          <li>Un like par compte, pendant le mois. Le like de l'auteur ne compte pas.</li>
+          <li>Les likes de comptes créés depuis moins de 3 jours ne comptent pas.</li>
+          <li>À égalité, le live publié en premier l'emporte.</li>
+          <li>Triche (faux comptes, échanges de likes) : exclusion.</li>
+        </ul>
+        <div id="contest-previous"></div>
       </div>
     </div>
   </div>
@@ -219,16 +252,18 @@
 <section id="telecharger">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Version 3.0</span>
+      <span class="eyebrow">Version 3.2</span>
       <h2>Télécharge l'appli.</h2>
       <p class="lead">Les cours marchent hors ligne ; seuls l'assistant, l'analyse audio, le forum, les lives et le compte utilisent Internet.</p>
     </div>
     <div class="platforms">
-      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/tag/v3.0.0"><span class="os">Android</span><span class="file">fichier .apk</span></a>
-      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/tag/v3.0.0"><span class="os">Windows</span><span class="file">installeur .msi</span></a>
-      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/tag/v3.0.0"><span class="os">Mac</span><span class="file">.dmg Apple Silicon ou Intel</span></a>
-      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/tag/v3.0.0"><span class="os">Linux</span><span class="file">paquet .deb</span></a>
+      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/download/v3.2.0/LiveMachineAcademy-3.2.0-release.apk"><span class="os">Android</span><span class="file">fichier .apk</span></a>
+      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/download/v3.2.0/LiveMachineAcademy-3.2.0-windows.msi"><span class="os">Windows</span><span class="file">installeur .msi</span></a>
+      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/download/v3.2.0/LiveMachineAcademy-3.2.0-mac-apple-silicon.dmg"><span class="os">Mac Apple Silicon</span><span class="file">.dmg (M1 et suivants)</span></a>
+      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/download/v3.2.0/LiveMachineAcademy-3.2.0-mac-intel.dmg"><span class="os">Mac Intel</span><span class="file">.dmg</span></a>
+      <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/download/v3.2.0/LiveMachineAcademy-3.2.0-linux.deb"><span class="os">Linux</span><span class="file">paquet .deb</span></a>
     </div>
+    <p class="legal">Toutes les versions et empreintes SHA-256 : <a href="https://github.com/mixpiloteai-oss/LiveScool/releases/tag/v3.2.0">page de la version 3.2.0</a>. Android : autorise l'installation depuis ton navigateur la première fois.</p>
   </div>
 </section>
 
@@ -269,7 +304,7 @@
 
 <footer>
   <div class="wrap">
-    <span>Live Machine Academy · v3.0</span>
+    <span>Live Machine Academy · v3.2</span>
     <span>Les noms de machines appartiennent à leurs fabricants. Appli indépendante, non affiliée.</span>
   </div>
 </footer>

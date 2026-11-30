@@ -144,3 +144,24 @@ nav.top a { color: var(--ink); text-decoration: none; font-weight: 500; }
 .seq span:nth-child(14)::after { animation-delay: 2.6s; }
 .seq span:nth-child(15)::after { animation-delay: 2.8s; }
 .seq span:nth-child(16)::after { animation-delay: 3.0s; }
+
+/* Concours */
+.navlinks { display: flex; gap: 20px; }
+.prizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.prize { display: grid; gap: 2px; padding: clamp(12px, 3vw, 18px); min-width: 0; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.prize:first-child { border: 2px solid var(--accent); }
+.prize .place { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); }
+.prize .months { font-family: var(--display); font-weight: 800; white-space: nowrap; font-size: clamp(1.15rem, 4.5vw, 2rem); font-variant-numeric: tabular-nums; }
+.prize .what { color: var(--muted); font-size: 0.9rem; }
+.contest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: start; }
+.standings { margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: none; }
+.standings li { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.standings li.muted { display: block; padding: 0; color: var(--muted); border: 0; }
+.standings .r { font-family: var(--mono); color: var(--accent); }
+.standings .t { min-width: 0; overflow-wrap: anywhere; }
+.standings .t small { display: block; color: var(--muted); }
+.standings .n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.rules { margin: 0; padding-left: 1.1em; color: var(--muted); display: grid; gap: 6px; }
+#contest-previous { display: grid; gap: 6px; margin-top: 8px; }
+#contest-previous h4 { margin: 8px 0 0; font-family: var(--display); }
+#contest-previous p { color: var(--muted); }

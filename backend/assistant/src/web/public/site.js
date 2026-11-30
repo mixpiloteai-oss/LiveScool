@@ -110,6 +110,39 @@
     });
   }));
 
+  // Concours du mois (données publiques du serveur)
+  (async () => {
+    let ct;
+    try { const r = await fetch('/v1/lives/contest'); if (!r.ok) return; ct = await r.json(); } catch { return; }
+    const rank = (n) => (n === 1 ? '1er' : `${n}e`);
+    const days = Math.max(0, Math.ceil((ct.endsAt - Date.now()) / 86400000));
+    $('contest-eyebrow').textContent = `Concours de ${ct.label}`;
+    $('contest-when').textContent = `Classement provisoire · fin dans ${days} jour${days > 1 ? 's' : ''}`;
+    const list = $('contest-standings');
+    const top = (ct.standings || []).filter((s) => s.likes > 0).slice(0, 5);
+    if (top.length) {
+      list.replaceChildren(...top.map((s) => {
+        const li = document.createElement('li');
+        const r = document.createElement('span'); r.className = 'r'; r.textContent = rank(s.rank);
+        const t = document.createElement('span'); t.className = 't'; t.textContent = s.live.title;
+        const by = document.createElement('small'); by.textContent = `par ${s.live.author}`; t.append(by);
+        const n = document.createElement('span'); n.className = 'n'; n.textContent = `${s.likes} like${s.likes > 1 ? 's' : ''}`;
+        li.append(r, t, n);
+        return li;
+      }));
+    }
+    const prev = $('contest-previous');
+    for (const m of (ct.previous || []).filter((x) => x.winners.length).slice(0, 2)) {
+      const h = document.createElement('h4'); h.textContent = `Gagnants de ${m.label}`;
+      prev.append(h);
+      for (const w of m.winners) {
+        const p = document.createElement('p');
+        p.textContent = `${rank(w.rank)} ${w.title} par ${w.author} · ${w.likes} likes · ${w.prizeMonths} mois de Premium`;
+        prev.append(p);
+      }
+    }
+  })();
+
   const paid = new URLSearchParams(location.search).get('paiement');
   if (paid === 'annule') say('Paiement annulé. Aucun montant n\'a été prélevé.');
   refreshAccount().then(async (active) => {
