@@ -32,9 +32,9 @@ enum class Feature(val label: String, val requiredPlan: Plan, val availability: 
     AUDIO_ANALYSIS_PLUS("Analyses audio plus nombreuses", Plan.PREMIUM, Availability.AVAILABLE),
     PERSONALIZED_ADVICE("Conseils personnalisés détaillés et plan d'entraînement", Plan.PREMIUM, Availability.AVAILABLE),
 
-    // Prévu
-    ACCOUNT("Compte utilisateur facultatif", Plan.FREE, Availability.PLANNED),
-    CLOUD_SYNC("Synchronisation du profil et de la progression", Plan.PREMIUM, Availability.PLANNED),
+    // Communauté (gratuit)
+    ACCOUNT("Compte utilisateur facultatif (forum, lives, concours)", Plan.FREE, Availability.AVAILABLE),
+    CLOUD_SYNC("Synchronisation de la progression entre appareils (avec un compte)", Plan.FREE, Availability.AVAILABLE),
 }
 
 /**

@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.components
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -80,9 +81,12 @@ fun MachineIllustration(machine: MachineProfile, modifier: Modifier = Modifier, 
             modifier = Modifier.align(Alignment.TopEnd).padding(size / 10).size(size / 3),
         )
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = size / 10, vertical = size / 12)) {
+            // Taille proportionnelle à la vignette, indépendante de la taille de texte choisie (sinon le nom se coupe en plein mot).
+            val nameSize = with(LocalDensity.current) { (size * 0.145f).toSp() }
             Text(
                 machine.name,
-                style = if (size >= 96.dp) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
+                style = (if (size >= 96.dp) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium)
+                    .copy(fontSize = nameSize, lineHeight = nameSize * 1.15f),
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 2,

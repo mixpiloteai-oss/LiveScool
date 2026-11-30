@@ -147,13 +147,15 @@ fun SettingsScreen(
                 Eyebrow("Ton offre")
                 Spacer(Modifier.height(8.dp))
                 Text(if (entitlements.isPremium) "Premium" else "Gratuite", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Prévu plus tard : " +
-                        Feature.entries.filter { it.availability == Availability.PLANNED }.joinToString(", ") { it.label.lowercase() } + ".",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                val planned = Feature.entries.filter { it.availability == Availability.PLANNED }
+                if (planned.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Prévu plus tard : " + planned.joinToString(", ") { it.label.lowercase() } + ".",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = onOpenPremium) { Text("Gratuit ou Premium, abonnement") }
             }

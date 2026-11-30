@@ -27,6 +27,7 @@ object PremiumTexts {
             "Exercices des leçons et repérage photo",
             if (limits != null) "Assistant IA : ${l.free.aiQuestionsPerDay} questions par jour" else "Assistant IA : quota quotidien",
             if (limits != null) "Analyse audio : ${l.free.audioAnalysesPerMonth} par mois" else "Analyse audio : quota mensuel",
+            "Compte, forum, lives, concours du mois et synchronisation entre appareils",
         )
     }
 
