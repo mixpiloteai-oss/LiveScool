@@ -12,11 +12,11 @@ Korg, electribe, Novation et Circuit Tracks sont des marques de leurs propriéta
 
 ## Offres gratuite et Premium
 
-L'offre gratuite donne accès aux premiers modules de chaque machine, aux quiz, à la progression et à un nombre limité de questions IA et d'analyses audio. L'abonnement Premium (mensuel ou annuel, via Google Play) ouvre tous les cours, les défis avancés, des quotas supérieurs et des conseils personnalisés. Les limites en vigueur sont affichées dans l'écran Premium et peuvent évoluer.
+L'offre gratuite donne accès aux premiers modules de chaque machine, aux quiz, à la progression et à un nombre limité de questions IA et d'analyses audio. L'abonnement Premium (mensuel à 7,99 € ou annuel à 59,99 €, sur le site via Stripe, ou via Google Play) ouvre tous les cours, les défis avancés, des quotas supérieurs et des conseils personnalisés. Les limites en vigueur sont affichées dans l'écran Premium et peuvent évoluer.
 
 ## Abonnement, renouvellement et résiliation
 
-L'abonnement se renouvelle automatiquement à chaque échéance jusqu'à sa résiliation dans Google Play (Paramètres de Google Play › Abonnements). Après résiliation, Premium reste actif jusqu'à la fin de la période payée. Les remboursements suivent les règles de Google Play.
+L'abonnement se renouvelle automatiquement à chaque échéance jusqu'à sa résiliation : sur le site, bouton « Gérer mon abonnement » (portail Stripe) ; pour un achat Google Play, Paramètres de Google Play › Abonnements. Après résiliation, Premium reste actif jusqu'à la fin de la période payée. Premium étant un contenu numérique fourni immédiatement, l'achat sur le site demande ton accord pour un accès immédiat et ta renonciation au délai de rétractation de 14 jours (article L221-28 du Code de la consommation). Les achats Google Play suivent les règles de remboursement de Google Play.
 
 ## Assistant IA et analyse audio
 

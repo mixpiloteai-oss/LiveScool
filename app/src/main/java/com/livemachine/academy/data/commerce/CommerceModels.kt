@@ -11,7 +11,11 @@ data class EntitlementResponse(
     val usage: Usage? = null,
     val subscription: SubscriptionInfo? = null,
     val products: Products? = null,
+    /** Abonnement acheté sur le site (Stripe) par le compte connecté. */
+    val web: WebSubscription? = null,
 )
+
+@Serializable data class WebSubscription(val active: Boolean = false, val periodEndMs: Long = 0)
 
 @Serializable data class QuotaSet(val aiQuestionsPerDay: Int = 0, val audioAnalysesPerMonth: Int = 0)
 @Serializable data class PlanLimits(val free: QuotaSet = QuotaSet(), val premium: QuotaSet = QuotaSet(), val freeModulesPerMachine: Int = 3)

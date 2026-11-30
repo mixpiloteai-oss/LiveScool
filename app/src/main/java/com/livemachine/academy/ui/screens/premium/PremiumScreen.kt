@@ -124,6 +124,10 @@ fun PremiumScreen(
                     color = if (entitlements.isPremium) Acid else MaterialTheme.colorScheme.onSurface,
                 )
                 if (entitlements.test) Text("Mode test (achats de test Google Play)", style = MaterialTheme.typography.labelMedium)
+                details?.web?.takeIf { it.active }?.let { web ->
+                    Spacer(Modifier.height(4.dp))
+                    Text("Abonnement du site actif jusqu'au ${PremiumTexts.date(web.periodEndMs)}", style = MaterialTheme.typography.bodyMedium)
+                }
                 details?.subscription?.let { sub ->
                     Spacer(Modifier.height(4.dp))
                     Text(PremiumTexts.subscriptionStatus(sub), style = MaterialTheme.typography.bodyMedium)
@@ -164,10 +168,16 @@ fun PremiumScreen(
                 Spacer(Modifier.height(8.dp))
                 if (!viewModel.billingEnabled) {
                     Text(
-                        "Paiements désactivés dans cette version. Les abonnements mensuel et annuel seront ouverts " +
-                            "après les tests Google Play (achats de test). Aucun paiement réel n'est possible ici.",
+                        "Abonnement sur le site : 7,99 € par mois ou 59,99 € par an, paiement sécurisé par Stripe. " +
+                            "Abonne-toi avec ton compte, puis connecte-toi ici avec le même compte et touche « Actualiser ».",
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    if (viewModel.configured) {
+                        Spacer(Modifier.height(6.dp))
+                        Button(onClick = { context.openWebSubscription() }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (details?.web?.active == true) "Gérer mon abonnement sur le site" else "S'abonner sur le site")
+                        }
+                    }
                 } else {
                     if (offers.isEmpty()) Text("Chargement des offres Google Play…", style = MaterialTheme.typography.bodyMedium)
                     offers.sortedBy { it.basePlanId != (details?.products?.monthlyBasePlan ?: "mensuel") }.forEach { offer ->
@@ -202,8 +212,8 @@ fun PremiumScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Premium est accordé uniquement après vérification de l'achat par notre serveur auprès de Google Play. " +
-                        "Résiliation à tout moment dans Google Play : l'accès reste actif jusqu'à la fin de la période payée.",
+                    "Premium est accordé uniquement après vérification de l'abonnement par notre serveur (Stripe ou Google Play). " +
+                        "Résiliation à tout moment : l'accès reste actif jusqu'à la fin de la période payée.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -222,6 +232,11 @@ private fun Context.findActivity(): Activity? {
 }
 
 /** Page de gestion des abonnements du Play Store (application Play ou navigateur, pas de WebView). */
+private fun Context.openWebSubscription() {
+    val uri = Uri.parse(BuildConfig.ASSISTANT_URL.trimEnd('/') + "/abonnement")
+    runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
 private fun Context.openPlaySubscriptions(subscriptionId: String) {
     val uri = Uri.parse("https://play.google.com/store/account/subscriptions?sku=$subscriptionId&package=${BuildConfig.APPLICATION_ID}")
     runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

@@ -10,7 +10,7 @@ import java.util.TimeZone
 
 /** Textes de l'écran Premium (purs, testés). Les limites affichées viennent du serveur. */
 object PremiumTexts {
-    private fun date(ms: Long, zone: TimeZone = TimeZone.getDefault()): String =
+    fun date(ms: Long, zone: TimeZone = TimeZone.getDefault()): String =
         SimpleDateFormat("d MMMM yyyy", Locale.FRANCE).apply { timeZone = zone }.format(Date(ms))
 
     fun subscriptionStatus(sub: SubscriptionInfo, zone: TimeZone = TimeZone.getDefault()): String = when {

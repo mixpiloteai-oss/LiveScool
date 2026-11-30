@@ -36,7 +36,7 @@ Le micro n'est utilisé que lorsque tu appuies sur « Enregistrer », avec l'aut
 
 ## Abonnement Premium
 
-Le paiement est traité par Google Play ; nous ne voyons jamais tes données bancaires. Pour vérifier un achat, l'app envoie à notre serveur le jeton d'achat Google Play et l'identifiant d'installation. Le serveur conserve l'état de l'abonnement (produit, date d'échéance, renouvellement) et des compteurs d'utilisation (questions IA par jour, analyses par mois).
+Le paiement est traité par Stripe (abonnement sur le site) ou par Google Play ; nous ne voyons jamais tes données bancaires. Sur le site, l'abonnement est lié à ton compte : le serveur conserve l'identifiant client et l'identifiant d'abonnement Stripe. Pour vérifier un achat Google Play, l'app envoie à notre serveur le jeton d'achat et l'identifiant d'installation. Le serveur conserve l'état de l'abonnement (produit, date d'échéance, renouvellement) et des compteurs d'utilisation (questions IA par jour, analyses par mois).
 
 ## Données techniques
 
@@ -52,4 +52,4 @@ Tu peux à tout moment effacer l'historique de l'assistant, ta photo et ta progr
 
 ## Sous-traitants
 
-Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes, du forum et des lives : Google Cloud Firestore ; fichiers des lives : Google Cloud Storage. Envoi des e-mails de réinitialisation : Brevo. Paiements : Google Play.
+Hébergeur du serveur : [À COMPLÉTER]. Fournisseur d'IA : Anthropic (traitement du texte des questions et des mesures audio). Base de données des comptes, du forum et des lives : Google Cloud Firestore ; fichiers des lives : Google Cloud Storage. Envoi des e-mails de réinitialisation : Brevo. Paiements : Stripe (site) et Google Play.

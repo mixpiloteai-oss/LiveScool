@@ -53,6 +53,8 @@ class RemoteEntitlementRepository(
     private val baseUrl: String,
     private val publicKey: String,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Session du compte connecté : l'abonnement acheté sur le site est attaché au compte. */
+    private val sessionToken: suspend () -> String? = { null },
 ) : EntitlementRepository {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -71,6 +73,7 @@ class RemoteEntitlementRepository(
 
     private suspend fun call(method: String, path: String, body: String?): AppResult<Unit> = withContext(Dispatchers.IO) {
         val installId = installIds.get()
+        val session = runCatching { sessionToken() }.getOrNull()
         val connection = try {
             URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection
         } catch (e: IOException) {
@@ -81,6 +84,7 @@ class RemoteEntitlementRepository(
             connection.connectTimeout = 15_000
             connection.readTimeout = 30_000
             connection.setRequestProperty("X-LMA-Install", installId)
+            if (!session.isNullOrBlank()) connection.setRequestProperty("Authorization", "Bearer $session")
             connection.setRequestProperty("Accept", "application/json")
             if (body != null) {
                 connection.doOutput = true

@@ -48,6 +48,7 @@ jobs:
           # Clé publique des jetons de droits (non secrète) et interrupteur des paiements (défaut false).
           LMA_ENTITLEMENT_PUBLIC_KEY: ${{ vars.LMA_ENTITLEMENT_PUBLIC_KEY }}
           LMA_BILLING_ENABLED: ${{ vars.LMA_BILLING_ENABLED }}
+          LMA_WEB_BILLING_ENABLED: ${{ vars.LMA_WEB_BILLING_ENABLED }}
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
       - name: Vérifier les APK
         run: |

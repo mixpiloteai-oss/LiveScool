@@ -13,8 +13,8 @@ android {
         applicationId = "com.livemachine.academy"
         minSdk = 26
         targetSdk = 35
-        versionCode = 48
-        versionName = "3.0.0"
+        versionCode = 49
+        versionName = "3.1.0"
         // Adresse publique du backend de l'assistant IA (jamais de clé API ici).
         val assistantUrl = System.getenv("LMA_ASSISTANT_URL") ?: (project.findProperty("lmaAssistantUrl") as String?) ?: ""
         buildConfigField("String", "ASSISTANT_URL", "\"$assistantUrl\"")
@@ -24,6 +24,9 @@ android {
         // Paiements réels désactivés par défaut : à n'activer qu'après les tests Google Play (licences de test).
         val billingEnabled = (System.getenv("LMA_BILLING_ENABLED") ?: (project.findProperty("lmaBillingEnabled") as String?) ?: "false").toBoolean()
         buildConfigField("boolean", "BILLING_ENABLED", billingEnabled.toString())
+        // Abonnement vendu sur le site (Stripe) : applique les verrous Premium sans ouvrir Google Play Billing.
+        val webBillingEnabled = (System.getenv("LMA_WEB_BILLING_ENABLED") ?: (project.findProperty("lmaWebBillingEnabled") as String?) ?: "false").toBoolean()
+        buildConfigField("boolean", "WEB_BILLING_ENABLED", webBillingEnabled.toString())
     }
 
     // Clé release fournie par variables d'environnement (voir README). Sans elles,

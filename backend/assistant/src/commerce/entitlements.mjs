@@ -43,8 +43,9 @@ export function createCommerce({ store, config, play, signingKey, now = () => Da
     return token ? store.getSubscription(token) : null;
   }
 
-  function planOf(installId) {
-    return isPremium(recordOf(installId), now()) ? 'premium' : 'free';
+  /** `webUntil` : fin de l'abonnement acheté sur le site par le compte connecté (ms, 0 si aucun). */
+  function planOf(installId, webUntil = 0) {
+    return isPremium(recordOf(installId), now()) || webUntil > now() ? 'premium' : 'free';
   }
 
   const QUOTAS = {
@@ -52,8 +53,8 @@ export function createCommerce({ store, config, play, signingKey, now = () => Da
     audio: { limitKey: 'audioAnalysesPerMonth', period: 'mois', key: (id, t) => `audio:${id}:${monthKey(t)}` },
   };
 
-  function usage(installId) {
-    const plan = planOf(installId);
+  function usage(installId, webUntil = 0) {
+    const plan = planOf(installId, webUntil);
     const out = {};
     for (const [kind, q] of Object.entries(QUOTAS)) {
       const limit = config[plan][q.limitKey];
@@ -67,9 +68,9 @@ export function createCommerce({ store, config, play, signingKey, now = () => Da
     planOf,
 
     /** Réserve une utilisation ; { ok:false } si la limite du plan est atteinte. */
-    consume(installId, kind) {
+    consume(installId, kind, webUntil = 0) {
       const q = QUOTAS[kind];
-      const plan = planOf(installId);
+      const plan = planOf(installId, webUntil);
       const limit = config[plan][q.limitKey];
       const key = q.key(installId, now());
       const used = store.usage(key);
@@ -79,11 +80,13 @@ export function createCommerce({ store, config, play, signingKey, now = () => Da
     },
 
     /** Droits signés + configuration + usage, pour l'app. */
-    entitlement(installId) {
+    entitlement(installId, webUntil = 0) {
       const record = recordOf(installId);
-      const premium = isPremium(record, now());
+      const playPremium = isPremium(record, now());
+      const premium = playPremium || webUntil > now();
       const ttl = config.entitlementTtlHours * 3_600_000;
-      const expiresAt = premium ? Math.min(record.expiryMs, now() + ttl) : now() + ttl;
+      const until = Math.max(playPremium ? record.expiryMs : 0, webUntil);
+      const expiresAt = premium ? Math.min(until, now() + ttl) : now() + ttl;
       const payload = {
         v: 1,
         installId,
@@ -97,7 +100,8 @@ export function createCommerce({ store, config, play, signingKey, now = () => Da
         token: signToken(payload, signingKey),
         plan: payload.plan,
         limits: { free: config.free, premium: config.premium, freeModulesPerMachine: config.freeModulesPerMachine },
-        usage: usage(installId),
+        usage: usage(installId, webUntil),
+        web: webUntil > now() ? { active: true, periodEndMs: webUntil } : null,
         subscription: describe(record, now()),
         products,
       };

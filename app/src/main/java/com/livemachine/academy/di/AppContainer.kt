@@ -84,14 +84,21 @@ class AppContainer(context: Context) {
     /** Droits : uniquement d'après un jeton signé par le serveur et vérifié avec la clé publique de l'app. */
     val entitlementRepository: EntitlementRepository =
         if (assistantConfigured && BuildConfig.ENTITLEMENT_PUBLIC_KEY.isNotBlank()) {
-            RemoteEntitlementRepository(appContext.entitlementStore, installIdRepository, BuildConfig.ASSISTANT_URL, BuildConfig.ENTITLEMENT_PUBLIC_KEY)
+            RemoteEntitlementRepository(
+                appContext.entitlementStore, installIdRepository, BuildConfig.ASSISTANT_URL, BuildConfig.ENTITLEMENT_PUBLIC_KEY,
+                sessionToken = { accountRepository.token() },
+            )
         } else {
             FreeEntitlementRepository()
         }
 
     /** Offre appliquée (modules et défis Premium) seulement quand les paiements sont activés dans ce build. */
-    val commerceEnforced: Boolean = BuildConfig.BILLING_ENABLED && entitlementRepository is RemoteEntitlementRepository
-    val billingManager = BillingManager(appContext, entitlementRepository, installIdRepository, enabled = commerceEnforced)
+    val commerceEnforced: Boolean =
+        (BuildConfig.BILLING_ENABLED || BuildConfig.WEB_BILLING_ENABLED) && entitlementRepository is RemoteEntitlementRepository
+    val billingManager = BillingManager(
+        appContext, entitlementRepository, installIdRepository,
+        enabled = BuildConfig.BILLING_ENABLED && entitlementRepository is RemoteEntitlementRepository,
+    )
     private val api = ApiHttp(BuildConfig.ASSISTANT_URL)
 
     /** Compte (e-mail + mot de passe) : forum et copie de la progression. Les cours restent hors ligne sans compte. */

@@ -10,6 +10,7 @@ import { handleAdmin } from './admin/routes.mjs';
 import { createSettings } from './admin/settings.mjs';
 import { handleLives } from './lives/routes.mjs';
 import { LIVE_LIMITS } from './lives/lives.mjs';
+import { handleWeb } from './web/routes.mjs';
 
 export const AUDIO_BODY_MAX_BYTES = 6 * 1024 * 1024;
 
@@ -54,6 +55,7 @@ export function createDailyBudget({ aiRequests = Infinity, audioAnalyses = Infin
  * - POST /v1/billing/rtdn?secret=… : notifications Google Play (Pub/Sub push) ;
  * - /v1/forum/… : forum communautaire (voir forum/routes.mjs) ;
  * - /v1/account/…, /v1/sync/progress : comptes et copie de la progression (voir account/routes.mjs) ;
+ * - /, /abonnement, /v1/web/… : site web et abonnements Stripe (voir web/routes.mjs) ;
  * - GET /health.
  * Avec `commerce`, chaque appel IA exige l'en-tête X-LMA-Install et consomme le quota du plan vérifié côté serveur.
  * Aucun contenu (texte ou audio) n'est journalisé ni écrit sur disque : l'audio n'existe qu'en mémoire
@@ -78,6 +80,9 @@ export function createHandler({
   livesRateLimiter = createRateLimiter({ max: 300 }),
   liveUploadLimiter = createRateLimiter({ max: 6, windowMs: 60 * 60 * 1000 }),
   liveMaxBytes = LIVE_LIMITS.maxBytes,
+  webBilling = null,
+  stripeWebhookSecret = null,
+  webRateLimiter = createRateLimiter({ max: 60 }),
   log = console,
 }) {
   return async (req, res) => {
@@ -94,14 +99,21 @@ export function createHandler({
 
     if (req.method === 'GET' && path === '/health') {
       return send(200, {
-        ok: true, provider: provider.name, configured: provider.configured !== false, forum: forum?.storeName ?? 'off', accounts: accounts ? 'on' : 'off', lives: lives ? 'on' : 'off',
+        ok: true, provider: provider.name, configured: provider.configured !== false, web: webBilling?.configured ? 'stripe' : 'off', forum: forum?.storeName ?? 'off', accounts: accounts ? 'on' : 'off', lives: lives ? 'on' : 'off',
       });
     }
     const clientIp = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
-    const social = path.startsWith('/v1/forum/') || path.startsWith('/v1/account/') || path.startsWith('/v1/admin/') || path.startsWith('/v1/lives') || path === '/v1/sync/progress';
+    // Session de compte (facultative) : forum, comptes, lives, site, et Premium acheté sur le site.
     let account = null;
-    if (social && accounts && bearer(req)) {
+    if (accounts && bearer(req) && path !== '/v1/web/stripe/webhook') {
       try { account = await accounts.authenticate(bearer(req)); } catch (e) { log.warn?.(`auth: ${e.message}`); }
+    }
+    if (await handleWeb({
+      req, res, path, account, webBilling, webhookSecret: stripeWebhookSecret, limiter: webRateLimiter, ip: clientIp, send, error, log,
+    })) return;
+    let webUntil = 0;
+    if (account && webBilling && (path === '/v1/entitlement' || path === '/v1/assistant' || path === '/v1/audio-analysis')) {
+      try { webUntil = await webBilling.premiumUntil(account.id); } catch (e) { log.warn?.(`web billing: ${e.message}`); }
     }
     if (await handleAdmin({
       req, path, url, account, accounts, forum, lives, settings, db, limiter: adminRateLimiter, ip: clientIp, send, error, log,
@@ -117,7 +129,7 @@ export function createHandler({
     if (req.method === 'GET' && path === '/v1/entitlement') {
       if (!commerce) return error(503, 'commerce_disabled', 'Offres non configurées sur ce serveur.');
       if (!validInstall) return error(400, 'install_required', 'Identifiant d\'installation manquant.');
-      return send(200, commerce.entitlement(installId));
+      return send(200, commerce.entitlement(installId, webUntil));
     }
     const routes = { '/v1/assistant': 'assistant', '/v1/audio-analysis': 'audio', '/v1/billing/verify': 'verify', '/v1/billing/rtdn': 'rtdn' };
     const route = routes[path] ?? null;
@@ -180,7 +192,7 @@ export function createHandler({
     // Quota du plan vérifié côté serveur (jamais d'après ce que dit l'app)
     let quota = null;
     if (commerce) {
-      quota = commerce.consume(installId, route === 'audio' ? 'audio' : 'ai');
+      quota = commerce.consume(installId, route === 'audio' ? 'audio' : 'ai', webUntil);
       if (!quota.ok) {
         dailyBudget.give(budgetKind);
         const what = route === 'audio' ? 'analyses audio' : 'questions à l\'assistant';
