@@ -1,5 +1,6 @@
 package com.livemachine.academy.desktop
 
+import com.livemachine.academy.domain.plural
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
@@ -148,7 +149,7 @@ fun HomeScreen(c: DesktopContainer, nav: Nav) {
             }
         }
         val review = ProgressRules.reviewQuestions(machine.modules, progress)
-        if (review.isNotEmpty()) item { SectionCard(onClick = { nav.go(Screen.Quiz("review", machine.id)) }) { Text("Réviser mes erreurs", style = MaterialTheme.typography.titleMedium); Text("${review.size} question(s) à revoir") } }
+        if (review.isNotEmpty()) item { SectionCard(onClick = { nav.go(Screen.Quiz("review", machine.id)) }) { Text("Réviser mes erreurs", style = MaterialTheme.typography.titleMedium); Text("${plural(review.size, "question")} à revoir") } }
         item {
             Text(
                 "Sur ordinateur, ta progression est enregistrée dans ce PC. Connecte-toi (Mon compte) pour la retrouver aussi sur ton téléphone.",

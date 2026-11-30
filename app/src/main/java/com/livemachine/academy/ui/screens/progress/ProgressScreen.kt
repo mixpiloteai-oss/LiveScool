@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.progress
 
+import com.livemachine.academy.domain.plural
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,7 +83,7 @@ fun ProgressScreen(
                         Text("Aucune erreur en attente. Les questions ratées dans les quiz arriveront ici.", style = MaterialTheme.typography.bodyMedium)
                     } else {
                         state.reviewItems.forEach {
-                            Text("• ${it.lessonTitle} : ${it.count} question(s)", style = MaterialTheme.typography.bodyMedium)
+                            Text("• ${it.lessonTitle} : ${plural(it.count, "question")}", style = MaterialTheme.typography.bodyMedium)
                         }
                         Spacer(Modifier.height(10.dp))
                         Button(onClick = onOpenReview) { Text("Réviser mes erreurs (${state.reviewCount})") }

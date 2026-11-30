@@ -219,9 +219,12 @@ w.close()"
   expect_text "Premier pattern hardtek"
   tap_text "Répondre en tant que"; adb shell input text "Merci%sa%stous"; sleep 1; hide_keyboard; tap_text "Envoyer"; sleep 3; shot c06-reponse
   expect_text "Merci a tous"
-  back; back
+  back
+  expect_text "Sujet de Bea"
   scroll_to_and_tap "Sujet de Bea" && shot c07-sujet-autre
   tap_text "Signaler" && tap_text "Confirmer le signalement"; sleep 2; shot c08-signalement
+  reports=$(api_json GET /v1/forum/topics?machineId=electribe-sampler "" | python3 -c 'import json,sys; t=[x for x in json.load(sys.stdin).get("topics",[]) if x["title"]=="Sujet de Bea"]; print(t[0].get("reportCount", t[0].get("reports","?")) if t else "absent")')
+  echo "INFO : sujet de Bea après signalement : $reports"
   check_crash "forum"
 
   # 3. Lives : liste, écoute, like, commentaire, concours
@@ -236,7 +239,7 @@ w.close()"
   [ "$likes" = "1" ] && echo "OK : like enregistré côté serveur" || { echo "ÉCHEC : like non enregistré ($likes)"; FAILED=1; }
   back
   tap_text "Concours du mois" && sleep 3 && shot c13-concours
-  expect_text "Règlement"
+  expect_text "Lots : 12 mois de Premium"
   check_crash "lives"
 
   # 4. Assistant IA (fournisseur de recette)

@@ -1,5 +1,6 @@
 package com.livemachine.academy.desktop
 
+import com.livemachine.academy.domain.plural
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import com.livemachine.academy.data.model.ofName
@@ -182,7 +183,7 @@ fun LivesScreen(c: DesktopContainer, nav: Nav) {
             else -> items(lives.toList(), key = { it.id }) { l ->
                 SectionCard(onClick = { nav.go(Screen.Live(l.id)) }) {
                     ct?.standings?.firstOrNull { it.live.id == l.id }?.let { st ->
-                        Text("${ContestTexts.rank(st.rank)} · ${st.likes} like(s) comptés", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(ContestTexts.standingLine(st.rank, st.likes), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
                     Eyebrow(listOfNotNull(c.course.machine(l.machineId).name, l.style).joinToString(" · "), color = MaterialTheme.colorScheme.secondary)
                     l.award?.let { Text("Trophée : ${ContestTexts.awardLabel(it)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
@@ -198,18 +199,17 @@ fun LivesScreen(c: DesktopContainer, nav: Nav) {
                                 }
                             }
                         }) { Icon(if (l.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "J'aime", tint = MaterialTheme.colorScheme.primary) }
-                        Text("${l.likeCount} · ${l.commentCount} commentaire(s)")
+                        Text("${l.likeCount} · ${plural(l.commentCount, "commentaire")}")
                     }
                 }
             }
         }
         if (sort == "contest" && ct != null && !loading) {
-            ct.previous.forEach { m ->
+            ct.previous.filter { it.winners.isNotEmpty() }.forEach { m ->
                 item {
                     SectionCard {
                         Eyebrow("Gagnants de ${m.label}", color = MaterialTheme.colorScheme.secondary)
-                        if (m.winners.isEmpty()) Text("Aucun gagnant (aucun like compté).")
-                        m.winners.forEach { w -> Text("${ContestTexts.rank(w.rank)} ${w.title} par ${w.author} · ${w.likes} like(s) · ${w.prizeMonths} mois de Premium") }
+                        m.winners.forEach { w -> Text("${ContestTexts.rank(w.rank)} ${w.title} par ${w.author} · ${if (w.likes > 1) "${w.likes} likes" else "${w.likes} like"} · ${w.prizeMonths} mois de Premium") }
                     }
                 }
             }
@@ -345,7 +345,7 @@ fun LiveScreen(c: DesktopContainer, nav: Nav, id: String) {
                             }
                         }
                     }) { Icon(if (l.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "J'aime", tint = MaterialTheme.colorScheme.primary) }
-                    Text("${l.likeCount} j'aime · ${l.commentCount} commentaire(s)")
+                    Text("${l.likeCount} j'aime · ${plural(l.commentCount, "commentaire")}")
                     Spacer(Modifier.weight(1f))
                     if (l.mine || me?.isAdmin == true) TextButton(onClick = { delete("live", l.id) }) { Text("Supprimer", color = MaterialTheme.colorScheme.error) }
                     else if (me != null) TextButton(onClick = { report("live", l.id) }) { Text("Signaler") }
@@ -527,7 +527,7 @@ fun ProgressScreen(c: DesktopContainer, nav: Nav) {
                 val done = lessons.count { p.isLessonDone(it.id) }
                 Text("$done / ${lessons.size} leçons", style = MaterialTheme.typography.headlineSmall)
                 ProgressLine(if (lessons.isEmpty()) 0f else done.toFloat() / lessons.size)
-                Text("${p.completedExercises.size} exercice(s) · ${p.completedChallenges.size} défi(s) ou atelier(s) · ${p.wrongQuestions.size} question(s) à revoir")
+                Text("${plural(p.completedExercises.size, "exercice")} · ${plural(p.completedChallenges.size, "défi ou atelier", "défis ou ateliers")} · ${plural(p.wrongQuestions.size, "question")} à revoir")
             }
         }
         items(machine.modules, key = { it.id }) { m ->

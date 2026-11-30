@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.photo
 
+import com.livemachine.academy.domain.plural
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -307,7 +308,7 @@ fun PhotoScreen(
                 }
                 if (!canQuiz) {
                     Text(
-                        "Repère au moins ${viewModel.minMarksForQuiz} commande(s) pour lancer le quiz.",
+                        "Repère au moins ${plural(viewModel.minMarksForQuiz, "commande")} pour lancer le quiz.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

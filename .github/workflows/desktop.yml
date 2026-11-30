@@ -133,6 +133,9 @@ jobs:
         run: |
           set -e
           if [ "$RUNNER_OS" = "Linux" ]; then
+            # Poste de bureau simulé : le script du .deb (jpackage) inscrit l'appli dans le menu via xdg-desktop-menu,
+            # qui échoue sur un serveur sans dossier de menus (présent sur tout Linux de bureau).
+            sudo mkdir -p /usr/share/applications /usr/share/desktop-directories
             sudo apt-get install -y ./out/*.deb
             BIN=$(dpkg -L "$(dpkg-deb -f out/*.deb Package)" | grep '/bin/' | head -1)
           else

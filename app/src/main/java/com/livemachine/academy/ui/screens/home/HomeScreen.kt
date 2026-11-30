@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.home
 
+import com.livemachine.academy.domain.plural
 import com.livemachine.academy.data.model.ofName
 import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.BorderStroke
@@ -167,7 +168,7 @@ fun HomeScreen(
             item { Shortcut(Icons.Outlined.Route, "Parcours", if (state.modules.isEmpty()) "Parcours à venir" else "Les ${state.modules.size} modules dans l'ordre conseillé", onOpenPath) }
             item { Shortcut(Icons.Outlined.GridView, "Modules", "Accès direct à chaque module", onOpenModules) }
             if (state.reviewCount > 0) {
-                item { Shortcut(Icons.Outlined.Replay, "Réviser mes erreurs", "${state.reviewCount} question(s) à revoir", onOpenReview) }
+                item { Shortcut(Icons.Outlined.Replay, "Réviser mes erreurs", "${plural(state.reviewCount, "question")} à revoir", onOpenReview) }
             }
             item { Shortcut(Icons.Outlined.AutoAwesome, "Assistant IA", "Questions sur ${state.machine.yourName()}, idées de live", onOpenAssistant) }
             item { Shortcut(Icons.Outlined.GraphicEq, "Analyse audio IA", "Tempo, kick, breaks et conseils sur ton extrait", onOpenAudio) }

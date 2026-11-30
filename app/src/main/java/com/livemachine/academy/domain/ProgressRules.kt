@@ -7,6 +7,9 @@ import kotlin.math.hypot
 import kotlin.random.Random
 
 /** Règles de progression, sans dépendance Android (testées unitairement). */
+/** Accord du nombre : « 1 question », « 3 questions » (0 et 1 au singulier, règle française). */
+fun plural(n: Int, one: String, many: String = one + "s"): String = "$n ${if (n > 1) many else one}"
+
 object ProgressRules {
     /** Score minimal pour réussir un quiz (leçon ou final). */
     const val PASS_RATIO = 0.8f

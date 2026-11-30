@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.lives
 
+import com.livemachine.academy.domain.plural
 import com.livemachine.academy.data.model.myName
 import android.app.Application
 import android.media.AudioAttributes
@@ -226,7 +227,7 @@ fun LivesScreen(
                     items(ct.standings, key = { "c-" + it.live.id }) { st ->
                         Column {
                             Text(
-                                "${ContestTexts.rank(st.rank)} · ${st.likes} like(s) comptés",
+                                ContestTexts.standingLine(st.rank, st.likes),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (st.rank <= ct.prizes.size && st.likes > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -259,11 +260,10 @@ private fun ContestHeader(ct: ContestView) {
 @Composable
 private fun ContestFooter(ct: ContestView) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ct.previous.forEach { m ->
+        ct.previous.filter { it.winners.isNotEmpty() }.forEach { m ->
             SectionCard {
                 Eyebrow("Gagnants de ${m.label}", color = MaterialTheme.colorScheme.secondary)
-                if (m.winners.isEmpty()) Text("Aucun gagnant (aucun like compté).", style = MaterialTheme.typography.bodySmall)
-                m.winners.forEach { w -> Text("${ContestTexts.rank(w.rank)} ${w.title} par ${w.author} · ${w.likes} like(s) · ${w.prizeMonths} mois de Premium", style = MaterialTheme.typography.bodyMedium) }
+                m.winners.forEach { w -> Text("${ContestTexts.rank(w.rank)} ${w.title} par ${w.author} · ${if (w.likes > 1) "${w.likes} likes" else "${w.likes} like"} · ${w.prizeMonths} mois de Premium", style = MaterialTheme.typography.bodyMedium) }
             }
         }
         SectionCard {
@@ -597,7 +597,7 @@ fun LiveDetailScreen(onBack: () -> Unit, onOpenAccount: () -> Unit, viewModel: L
                         IconButton(onClick = { if (me != null) viewModel.like() else onOpenAccount() }) {
                             Icon(if (live.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "J'aime", tint = MaterialTheme.colorScheme.primary)
                         }
-                        Text("${live.likeCount} j'aime · ${live.commentCount} commentaire(s)", modifier = Modifier.weight(1f))
+                        Text("${live.likeCount} j'aime · ${plural(live.commentCount, "commentaire")}", modifier = Modifier.weight(1f))
                         if (live.mine || me?.isAdmin == true) TextButton(onClick = { viewModel.delete("live", live.id) }) { Text("Supprimer", color = MaterialTheme.colorScheme.error) }
                         else if (me != null) TextButton(onClick = { viewModel.report("live", live.id) }) { Text("Signaler") }
                     }

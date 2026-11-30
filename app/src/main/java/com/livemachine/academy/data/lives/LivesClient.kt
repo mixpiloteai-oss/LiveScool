@@ -47,6 +47,10 @@ object ContestTexts {
     fun monthLabel(key: String): String = key.split("-").let { p -> "${MONTHS.getOrNull((p.getOrNull(1)?.toIntOrNull() ?: 1) - 1) ?: ""} ${p.getOrNull(0) ?: ""}".trim() }
     fun awardLabel(a: LiveAward): String = "${if (a.rank == 1) "1er" else "${a.rank}e"} du concours de ${monthLabel(a.month)}"
     fun rank(r: Int): String = if (r == 1) "1er" else "${r}e"
+    /** « 0 like compté », « 2 likes comptés ». */
+    fun countedLikes(n: Int): String = if (n > 1) "$n likes comptés" else "$n like compté"
+    /** Ligne de classement : pas de rang tant qu'aucun like n'est compté. */
+    fun standingLine(rank: Int, likes: Int): String = if (likes > 0) "${rank(rank)} · ${countedLikes(likes)}" else "Pas encore classé · ${countedLikes(0)}"
     fun remaining(endsAt: Long, now: Long): String {
         val ms = (endsAt - now).coerceAtLeast(0)
         val days = ms / 86_400_000

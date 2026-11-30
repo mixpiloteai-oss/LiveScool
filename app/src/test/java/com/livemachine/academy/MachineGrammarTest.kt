@@ -5,6 +5,7 @@ import com.livemachine.academy.data.model.myName
 import com.livemachine.academy.data.model.ofName
 import com.livemachine.academy.data.model.theName
 import com.livemachine.academy.data.model.yourName
+import com.livemachine.academy.domain.plural
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -38,5 +39,13 @@ class MachineGrammarTest {
                 assertFalse(t, Regex("\\b(l'|d'|de l')[^AEIOUYHaeiouyh]").containsMatchIn(t))
             }
         }
+    }
+
+    @Test
+    fun `accord du pluriel`() {
+        assertEquals("0 question", plural(0, "question"))
+        assertEquals("1 réponse", plural(1, "réponse"))
+        assertEquals("3 commentaires", plural(3, "commentaire"))
+        assertEquals("2 défis ou ateliers", plural(2, "défi ou atelier", "défis ou ateliers"))
     }
 }

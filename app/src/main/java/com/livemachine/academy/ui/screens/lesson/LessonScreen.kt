@@ -1,5 +1,6 @@
 package com.livemachine.academy.ui.screens.lesson
 
+import com.livemachine.academy.domain.plural
 import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -264,7 +265,7 @@ fun LessonScreen(
                         }
                         if (toReview > 0) {
                             Text(
-                                "$toReview question(s) de cette leçon à réviser.",
+                                "${plural(toReview, "question")} de cette leçon à réviser.",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.secondary,
                             )

@@ -1,5 +1,6 @@
 package com.livemachine.academy.desktop
 
+import com.livemachine.academy.domain.plural
 import com.livemachine.academy.data.model.yourName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -250,7 +251,7 @@ fun ForumScreen(c: DesktopContainer, nav: Nav) {
                     if (badges.isNotEmpty()) Eyebrow(badges.joinToString(" · "), color = MaterialTheme.colorScheme.secondary)
                     Text(t.title, style = MaterialTheme.typography.titleMedium)
                     Text(t.body, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
-                    Text("${t.author} · ${ForumRules.ago(t.lastActivity, now)} · ${t.replyCount} réponse(s)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${t.author} · ${ForumRules.ago(t.lastActivity, now)} · ${plural(t.replyCount, "réponse")}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -306,7 +307,7 @@ fun TopicScreen(c: DesktopContainer, nav: Nav, topicId: String) {
                 }
             }
         }
-        item { Text("${replies.size} réponse(s)", style = MaterialTheme.typography.titleSmall) }
+        item { Text("${plural(replies.size, "réponse")}", style = MaterialTheme.typography.titleSmall) }
         items(replies.toList(), key = { it.id }) { r ->
             SectionCard {
                 Text(r.body)
@@ -530,7 +531,7 @@ fun AdminScreen(c: DesktopContainer, nav: Nav) {
                 items(flagged.toList(), key = { it.id }) { f ->
                     SectionCard {
                         val kindLabel = mapOf("topic" to "Sujet", "reply" to "Réponse", "live" to "Live", "live_comment" to "Commentaire de live")[f.kind] ?: f.kind
-                        Eyebrow("$kindLabel · ${c.course.machine(f.machineId).name} · ${f.reports} signalement(s)${if (f.hidden) " · masqué" else ""}", color = MaterialTheme.colorScheme.secondary)
+                        Eyebrow("$kindLabel · ${c.course.machine(f.machineId).name} · ${plural(f.reports, "signalement")}${if (f.hidden) " · masqué" else ""}", color = MaterialTheme.colorScheme.secondary)
                         if (f.kind == "reply" || f.kind == "live_comment") Text("Dans « ${f.topicTitle} »", style = MaterialTheme.typography.labelMedium)
                         f.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                         Text(f.body)
