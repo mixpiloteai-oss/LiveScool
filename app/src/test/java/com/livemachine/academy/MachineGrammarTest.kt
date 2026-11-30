@@ -23,8 +23,10 @@ class MachineGrammarTest {
         assertEquals("de la Circuit Tracks", ct.ofName())
         assertEquals("Ta Circuit Tracks", ct.yourName(cap = true))
         val live = m("ableton-live-12")
-        assertEquals(live.name, live.theName())
-        assertEquals("d'${live.name}", live.ofName())
+        assertEquals("Live 12", live.theName())
+        assertEquals("de Live 12", live.ofName())
+        assertEquals("ton Live 12", live.yourName())
+        assertEquals("Mon Live 12", live.myName(cap = true))
     }
 
     @Test
@@ -32,6 +34,7 @@ class MachineGrammarTest {
         for (p in MachineCatalog.all) {
             for (t in listOf(p.theName(), p.ofName(), p.yourName(), p.myName())) {
                 assertFalse(t, Regex("\\b(la|de la|ta|ma) [AEIOUYHaeiouyh]").containsMatchIn(t))
+                if (p.category == com.livemachine.academy.data.model.MachineCategory.SOFTWARE) assertFalse(t, Regex("\\b(la|ta|ma) ").containsMatchIn(t))
                 assertFalse(t, Regex("\\b(l'|d'|de l')[^AEIOUYHaeiouyh]").containsMatchIn(t))
             }
         }

@@ -67,7 +67,7 @@ data class ManualSpec(val fileName: String, val title: String)
 
 // ---- Articles devant le nom d'une machine (élision française) ----
 // « l'Electribe », « de l'OP-1 field », « ton Hydrasynth Desktop », « la Digitakt II » ; logiciel sans article :
-// « Ableton Live 12 », « d'Ableton Live 12 ».
+// « Live 12 », « de Live 12 », « ton Live 12 ».
 private fun MachineProfile.startsWithVowel(): Boolean =
     name.firstOrNull()?.lowercaseChar()?.let { it in "aeiouyhàâäéèêëîïôöùûü" } == true
 
@@ -87,8 +87,10 @@ fun MachineProfile.ofName(cap: Boolean = false): String = when {
     else -> "de la $name".cap(cap)
 }
 
-/** « ta Digitakt II », « ton Electribe Sampler 2 ». */
-fun MachineProfile.yourName(cap: Boolean = false): String = (if (startsWithVowel()) "ton $name" else "ta $name").cap(cap)
+/** « ta Digitakt II », « ton Electribe Sampler 2 », « ton Live 12 » (logiciel : masculin). */
+fun MachineProfile.yourName(cap: Boolean = false): String =
+    (if (startsWithVowel() || category == MachineCategory.SOFTWARE) "ton $name" else "ta $name").cap(cap)
 
-/** « ma Digitakt II », « mon Electribe Sampler 2 ». */
-fun MachineProfile.myName(cap: Boolean = false): String = (if (startsWithVowel()) "mon $name" else "ma $name").cap(cap)
+/** « ma Digitakt II », « mon Electribe Sampler 2 », « mon Live 12 ». */
+fun MachineProfile.myName(cap: Boolean = false): String =
+    (if (startsWithVowel() || category == MachineCategory.SOFTWARE) "mon $name" else "ma $name").cap(cap)

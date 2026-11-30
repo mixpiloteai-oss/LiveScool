@@ -207,7 +207,9 @@ class CommerceTest {
                 AudioAnalysisRequest(MachineInfo("circuit-tracks", "Novation Circuit Tracks"), "hardtek", "live", "débutant", emptyList(), AudioPayload("wav", "")),
             ),
         )
+        // Le message technique de l'exception n'est jamais montré : message clair en français.
         val r = appResultOf<Int> { error("boom") }
-        assertEquals(AppResult.Failure(AppError.Unexpected("boom")), r)
+        assertEquals(AppResult.Failure(AppError.Unexpected("Une erreur inattendue est survenue. Réessaie dans un instant.")), r)
+        assertEquals(AppResult.Failure(AppError.Offline), appResultOf<Int> { throw java.io.IOException("Unable to resolve host") })
     }
 }
