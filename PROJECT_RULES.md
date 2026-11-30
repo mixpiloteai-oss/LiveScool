@@ -4,7 +4,7 @@
 App Android native (APK) + app de bureau Windows/macOS (`desktop/`), 100 % hors ligne : apprendre une vraie machine leçon par leçon (lire sur le téléphone, pratiquer sur la machine). Styles : hardtek, tribe, tribeCore, acidcore, mentalcore. Cours Ableton Live demandé le 29/11/2026 (catégorie Logiciel) ; pas d'import SD.
 
 ## Interdits
-Simulateur, WebView, secret dans l'app. Réseau : seulement l'assistant IA, l'analyse audio, le forum, les lives, le compte (facultatif) et la pub AdMob des lives (offre gratuite, demandée le 30/11/2026) (permissions `INTERNET`, `RECORD_AUDIO` demandée au clic « Enregistrer », `BILLING` et `ACCESS_NETWORK_STATE` de Play Billing, `AD_ID` et `ACCESS_ADSERVICES_*` d'AdMob) ; tout le reste hors ligne. Jamais de pub dans les cours ni pour Premium. Toute autre permission fait échouer `release.yml`. Jamais d'enregistrement ni d'envoi audio sans action explicite.
+Simulateur, WebView, secret dans l'app. Réseau : seulement l'assistant IA, l'analyse audio, le forum, les lives, le compte (facultatif) et la pub AdMob des lives (offre gratuite, demandée le 30/11/2026) (permissions `INTERNET`, `RECORD_AUDIO` demandée au clic « Enregistrer », `BILLING` et `ACCESS_NETWORK_STATE` de Play Billing, `AD_ID`, `ACCESS_ADSERVICES_*`, `WAKE_LOCK`, `FOREGROUND_SERVICE` d'AdMob) ; tout le reste hors ligne. Jamais de pub dans les cours ni pour Premium. Toute autre permission fait échouer `release.yml`. Jamais d'enregistrement ni d'envoi audio sans action explicite.
 
 ## Machines (`data/content/MachineCatalog.kt`, 20 machines, v2.0.0)
 | Machine | id | Préfixe ids | Contenu |
