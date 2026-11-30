@@ -85,6 +85,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
     testImplementation(kotlin("test"))
+    @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+    testImplementation(compose.uiTest)
+    testImplementation("junit:junit:4.13.2")
 }
 
 compose.desktop {
@@ -92,6 +95,9 @@ compose.desktop {
         mainClass = "com.livemachine.academy.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
+            // Modules Java embarqués en plus de ceux détectés : HTTPS vers le serveur (courbes elliptiques),
+            // dates et nombres en français (jdk.localedata), Unsafe utilisé par certaines bibliothèques.
+            modules("jdk.crypto.ec", "jdk.localedata", "jdk.unsupported", "java.net.http", "java.naming")
             packageName = "Live Machine Academy"
             packageVersion = appVersion
             description = "Apprendre ta vraie machine de musique, leçon par leçon."

@@ -1,5 +1,11 @@
 package com.livemachine.academy.desktop
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.produceState
 import com.livemachine.academy.data.model.ofName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -257,6 +263,7 @@ fun ModuleScreen(c: DesktopContainer, nav: Nav, moduleId: String) {
 
 // ---- Leçon ----
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LessonScreen(c: DesktopContainer, nav: Nav, lessonId: String) {
     val lesson = c.course.lesson(lessonId) ?: return EmptyState("Leçon introuvable", "")
@@ -280,8 +287,14 @@ fun LessonScreen(c: DesktopContainer, nav: Nav, lessonId: String) {
         if (lesson.steps.isNotEmpty()) item {
             Section("Sur ta machine") {
                 lesson.steps.forEachIndexed { i, step ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = progress.isStepDone(lesson.id, i), onCheckedChange = { scope.launch { c.progress.setStepCompleted(lesson.id, i, it) } })
+                    val stepDone = progress.isStepDone(lesson.id, i)
+                    // Toute la ligne est cliquable (pas seulement la case).
+                    Row(
+                        Modifier.fillMaxWidth().testTag("step-$i")
+                            .toggleable(stepDone, role = Role.Checkbox) { scope.launch { c.progress.setStepCompleted(lesson.id, i, it) } },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = stepDone, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                         Text("${i + 1}. $step", style = MaterialTheme.typography.bodyLarge)
                     }
                 }
@@ -303,7 +316,7 @@ fun LessonScreen(c: DesktopContainer, nav: Nav, lessonId: String) {
         if (lesson.commonMistakes.isNotEmpty()) item { Section("Erreurs fréquentes") { Bullets(lesson.commonMistakes) } }
         if (lesson.manualRefs.isNotEmpty()) item { Section("Sources") { lesson.manualRefs.forEach { ManualRefLine(it) } } }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (lesson.quiz.isNotEmpty()) Button(onClick = { nav.go(Screen.Quiz("lesson", lesson.id)) }) {
                     Text("Quiz (${lesson.quiz.size} q.)" + (progress.bestQuizScores[lesson.id]?.let { " · ${it.correct}/${it.total}" } ?: ""))
                 }
@@ -331,19 +344,21 @@ fun QuizScreen(c: DesktopContainer, nav: Nav, kind: String, id: String) {
         "final" -> c.course.machineOfModule(id)
         else -> c.course.machine(id)
     } ?: return
-    val progressNow = currentProgress(c, machine.id)
-    val questions: List<QuizQuestion> = remember(kind, id) {
-        when (kind) {
+    // Questions figées une fois la progression réellement chargée (sinon la révision partirait d'une progression vide).
+    val loaded by produceState<List<QuizQuestion>?>(null, kind, id) {
+        value = when (kind) {
             "lesson" -> c.course.lesson(id)?.quiz.orEmpty()
             "final" -> c.course.module(id)?.let { ProgressRules.finalQuizQuestions(it) }.orEmpty()
-            else -> ProgressRules.reviewQuestions(machine.modules, progressNow)
+            else -> ProgressRules.reviewQuestions(machine.modules, c.progress.progressOf(machine.id).first())
         }
     }
+    val questions: List<QuizQuestion> = loaded.orEmpty()
     val title = when (kind) { "lesson" -> "Quiz de la leçon"; "final" -> "Quiz final du module"; else -> "Révision des erreurs" }
     val answers = remember(kind, id) { mutableStateMapOf<Int, Int>() }
     var submitted by remember(kind, id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Page(title, nav) {
+        if (loaded == null) { item { Text("Chargement…") }; return@Page }
         if (questions.isEmpty()) { item { EmptyState("Aucune question", "Rien à réviser pour le moment.") }; return@Page }
         itemsIndexed(questions, key = { _, q -> q.id }) { i, q ->
             SectionCard {
@@ -355,8 +370,12 @@ fun QuizScreen(c: DesktopContainer, nav: Nav, kind: String, id: String) {
                         answers[i] == o -> MaterialTheme.colorScheme.error
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = answers[i] == o, onClick = { if (!submitted) answers[i] = o })
+                    Row(
+                        Modifier.fillMaxWidth().testTag("q$i-o$o")
+                            .selectable(answers[i] == o, enabled = !submitted, role = Role.RadioButton) { answers[i] = o },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = answers[i] == o, onClick = null, modifier = Modifier.padding(12.dp))
                         Text(option, color = color, style = MaterialTheme.typography.bodyLarge)
                     }
                 }

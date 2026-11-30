@@ -94,6 +94,8 @@ class DesktopFileStore(private val file: File) : DataStore<Preferences> {
 /** Dossier des données de l'application selon le système (Windows, macOS, Linux). */
 object DesktopPaths {
     val dataDir: File by lazy {
+        // Dossier imposé (tests et autotest) : propriété lma.dataDir ou variable LMA_DATA_DIR.
+        (System.getProperty("lma.dataDir") ?: System.getenv("LMA_DATA_DIR"))?.takeIf { it.isNotBlank() }?.let { return@lazy File(it).apply { mkdirs() } }
         val home = System.getProperty("user.home")
         val os = System.getProperty("os.name").lowercase()
         val dir = when {

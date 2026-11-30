@@ -104,7 +104,15 @@ class Nav {
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
 }
 
-fun main() = application {
+fun main(args: Array<String>) {
+    // Autotest de l'application empaquetée : affiche chaque écran et enregistre une capture (voir SelfTest.kt).
+    if (args.firstOrNull() == "--self-test") {
+        kotlin.system.exitProcess(SelfTest.run(java.io.File(args.getOrNull(1) ?: "self-test")))
+    }
+    runApp()
+}
+
+private fun runApp() = application {
     val container = remember { DesktopContainer() }
     val nav = remember { Nav() }
     Window(

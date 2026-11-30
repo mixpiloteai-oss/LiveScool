@@ -39,7 +39,7 @@ jobs:
           - os: ubuntu-latest
             label: linux
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -47,12 +47,52 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Tests d'interface (clics réels sur les écrans Compose)
+        shell: bash
+        run: ./gradlew --no-daemon -p desktop test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tests-ui-${{ matrix.label }}
+          path: desktop/build/reports/tests/
+      - name: Modules Java détectés (information)
+        shell: bash
+        run: ./gradlew --no-daemon -p desktop suggestRuntimeModules | grep -i "modules" || true
       - name: Installeur
         shell: bash
         env:
           # Adresse publique du backend (variable de dépôt, pas un secret).
           LMA_ASSISTANT_URL: ${{ vars.LMA_ASSISTANT_URL }}
         run: ./gradlew --no-daemon -p desktop packageDistributionForCurrentOS
+      - name: Application empaquetée (dossier)
+        shell: bash
+        env:
+          LMA_ASSISTANT_URL: ${{ vars.LMA_ASSISTANT_URL }}
+        run: ./gradlew --no-daemon -p desktop createDistributable
+      - name: Autotest de l'application empaquetée (Linux, macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -o pipefail
+          APP="desktop/build/compose/binaries/main/app"
+          if [ "$RUNNER_OS" = "macOS" ]; then BIN="$APP/Live Machine Academy.app/Contents/MacOS/Live Machine Academy"; else BIN="$APP/Live Machine Academy/bin/Live Machine Academy"; fi
+          file "$BIN" || true
+          "$BIN" --self-test "$PWD/self-test" 2>&1 | tail -60
+      - name: Autotest de l'application empaquetée (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = "desktop/build/compose/binaries/main/app/Live Machine Academy/Live Machine Academy.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--self-test', "$PWD\self-test" -Wait -PassThru
+          Get-Content "self-test/rapport.txt" -Tail 60
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autotest-${{ matrix.label }}
+          path: |
+            self-test/*.png
+            self-test/rapport.txt
       - name: Rassembler
         shell: bash
         run: |
