@@ -11,6 +11,7 @@ import { createSettings } from './admin/settings.mjs';
 import { handleLives } from './lives/routes.mjs';
 import { LIVE_LIMITS } from './lives/lives.mjs';
 import { handleWeb } from './web/routes.mjs';
+import { createPluginRoutes } from './plugin/routes.mjs';
 
 export const AUDIO_BODY_MAX_BYTES = 6 * 1024 * 1024;
 
@@ -62,6 +63,7 @@ export function createDailyBudget({ aiRequests = Infinity, audioAnalyses = Infin
  * - /v1/forum/… : forum communautaire (voir forum/routes.mjs) ;
  * - /v1/account/…, /v1/sync/progress : comptes et copie de la progression (voir account/routes.mjs) ;
  * - /, /abonnement, /v1/web/… : site web et abonnements Stripe (voir web/routes.mjs) ;
+ * - GET /v1/account/premium, POST /v1/plugin/assistant : plugin VST3 pour Ableton Live (voir plugin/routes.mjs) ;
  * - GET /health.
  * Avec `commerce`, chaque appel IA exige l'en-tête X-LMA-Install et consomme le quota du plan vérifié côté serveur.
  * Aucun contenu (texte ou audio) n'est journalisé ni écrit sur disque : l'audio n'existe qu'en mémoire
@@ -90,8 +92,13 @@ export function createHandler({
   contest = null,
   stripeWebhookSecret = null,
   webRateLimiter = createRateLimiter({ max: 60 }),
+  pluginRateLimiter = createRateLimiter({ max: 60 }),
   log = console,
 }) {
+  const handlePlugin = createPluginRoutes({
+    provider, dailyBudget, limiter: pluginRateLimiter, log,
+    premiumSources: [{ name: 'site', source: webBilling }, { name: 'concours', source: contest }],
+  });
   return async (req, res) => {
     const send = (status, payload) => {
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -115,6 +122,7 @@ export function createHandler({
     if (accounts && bearer(req) && path !== '/v1/web/stripe/webhook') {
       try { account = await accounts.authenticate(bearer(req)); } catch (e) { log.warn?.(`auth: ${e.message}`); }
     }
+    if (await handlePlugin({ req, path, account, ip: clientIp, send, error })) return;
     if (await handleWeb({
       req, res, path, account, webBilling, contest, webhookSecret: stripeWebhookSecret, limiter: webRateLimiter, ip: clientIp, send, error, log,
     })) return;

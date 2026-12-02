@@ -1,6 +1,6 @@
 # Politique de confidentialité — Live Machine Academy
 
-Dernière mise à jour : 30 novembre 2026
+Dernière mise à jour : 2 décembre 2026
 
 ## Qui est responsable ?
 
@@ -13,6 +13,10 @@ Ta progression (leçons, quiz, exercices, défis), tes réglages, la photo de ta
 ## Les cours fonctionnent hors ligne
 
 Les leçons, quiz, exercices, défis et le repérage photo n'utilisent pas Internet. L'app ne contient ni outil de mesure d'audience, ni géolocalisation.
+
+## Plugin Ableton Live
+
+Le plugin pour Ableton Live enregistre ta progression et, si tu te connectes, ta session dans ton dossier utilisateur (Live Machine Academy/Plugin), puis copie la progression sur ton compte comme l'appli. Le statut Premium est vérifié par notre serveur. Si tu es Premium et que tu poses une question à l'assistant, le plugin envoie ta question, le titre et des extraits des leçons concernées. Le plugin ne lit pas, n'enregistre pas et n'envoie jamais le son de tes pistes : il lit seulement le tempo, la mesure et l'état de lecture de Live.
 
 ## Publicités (offre gratuite)
 

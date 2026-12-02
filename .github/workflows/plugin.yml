@@ -1,0 +1,174 @@
+name: Plugin Ableton (VST3)
+
+# Plugin « Live Machine Academy » pour Ableton Live : VST3 Windows, VST3 + AU macOS (binaire universel Apple Silicon/Intel),
+# VST3 Linux (tests). Chaque système : cours exportés depuis l'appli, tests (cours, progression, serveur de recette
+# avec compte gratuit et compte Premium, captures de l'interface), validation pluginval (+ auval sur macOS).
+on:
+  push:
+    branches: ["ccr-da6a4977-k0rjt6"]
+    paths:
+      - "plugin/**"
+      - "tools/course-export/**"
+      - "app/src/main/java/com/livemachine/academy/data/content/**"
+      - "app/src/main/java/com/livemachine/academy/data/model/**"
+      - "app/build.gradle.kts"
+      - "backend/assistant/src/**"
+      - ".github/workflows/plugin.yml"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Ajouter le plugin à la Release GitHub v<version>"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+          - os: macos-latest
+            label: mac
+          - os: ubuntu-latest
+            label: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Cours Ableton exportés depuis l'appli
+        shell: bash
+        run: ./gradlew --no-daemon -p tools/course-export run
+      - name: Dépendances Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libfreetype-dev libfontconfig1-dev libcurl4-openssl-dev libgl1-mesa-dev xvfb ninja-build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Serveur de recette local (mémoire, IA de test, comptes gratuit et Premium de test)
+        shell: bash
+        run: |
+          cd backend/assistant && npm ci --no-audit --no-fund
+          PORT=8099 nohup node test/recette-server.mjs > ../../recette.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8099/health && break; sleep 1; done
+      - name: Compilation (Release)
+        shell: bash
+        env:
+          LMA_ASSISTANT_URL: ${{ vars.LMA_ASSISTANT_URL }}
+        run: |
+          GEN=""; [ "$RUNNER_OS" = "Linux" ] && GEN="-G Ninja"
+          cmake -S plugin -B build $GEN -DCMAKE_BUILD_TYPE=Release -DLMA_SERVER_URL="$LMA_ASSISTANT_URL"
+          TARGETS="--target LiveMachineAcademy_VST3 --target LmaPluginTests"
+          [ "$RUNNER_OS" = "macOS" ] && TARGETS="$TARGETS --target LiveMachineAcademy_AU"
+          cmake --build build --config Release --parallel 4 $TARGETS
+      - name: Tests du plugin (cours, progression, serveur de recette, captures)
+        shell: bash
+        env:
+          LMA_PLUGIN_SERVER: http://127.0.0.1:8099
+          LMA_TEST_PREMIUM_EMAIL: premium@recette.test
+        run: |
+          BIN=$(find build/LmaPluginTests_artefacts -type f \( -name LmaPluginTests -o -name LmaPluginTests.exe \) | head -1)
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a -s "-screen 0 1920x1200x24" "$BIN" plugin-shots; else "$BIN" plugin-shots; fi
+      - name: Validation pluginval (niveau 10) du VST3
+        shell: bash
+        run: |
+          set -e
+          VST3=$(find build/LiveMachineAcademy_artefacts -type d -name "*.vst3" | head -1)
+          case "$RUNNER_OS" in
+            Windows) Z=pluginval_Windows.zip; PV=./pluginval.exe ;;
+            macOS) Z=pluginval_macOS.zip; PV=./pluginval.app/Contents/MacOS/pluginval ;;
+            *) Z=pluginval_Linux.zip; PV=./pluginval ;;
+          esac
+          curl -sSL -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/$Z" && unzip -oq pv.zip
+          ARGS="--strictness-level 10 --validate-in-process --output-dir pluginval-logs --validate"
+          export LMA_PLUGIN_DATA="$PWD/pluginval-data"
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a $PV $ARGS "$VST3"; else $PV $ARGS "$VST3"; fi
+      - name: Validation Apple auval de l'Audio Unit (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/LiveMachineAcademy_artefacts/Release/AU/Live Machine Academy.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -a | grep -i "Lmac" || true
+          auval -v aufx Lmag Lmac
+      - name: Paquet
+        shell: bash
+        run: |
+          set -e
+          VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          mkdir -p out pkg
+          cp plugin/LISEZMOI.txt pkg/
+          cp -R build/LiveMachineAcademy_artefacts/Release/VST3/*.vst3 pkg/
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp -R build/LiveMachineAcademy_artefacts/Release/AU/*.component pkg/
+            # Signature ad hoc (obligatoire sur Apple Silicon) ; pas de signature Developer ID.
+            codesign --force --deep -s - pkg/*.vst3 pkg/*.component
+            lipo -info "pkg/Live Machine Academy.vst3/Contents/MacOS/Live Machine Academy"
+            ditto -c -k pkg "out/LiveMachineAcademy-$VERSION-plugin-mac.zip"
+          elif [ "$RUNNER_OS" = "Windows" ]; then
+            (cd pkg && 7z a -tzip "../out/LiveMachineAcademy-$VERSION-plugin-windows.zip" . >/dev/null)
+          else
+            (cd pkg && zip -qr "../out/LiveMachineAcademy-$VERSION-plugin-linux.zip" .)
+          fi
+          ls -la out
+          # Aucun secret dans le plugin (seule l'adresse publique du serveur est embarquée).
+          for f in out/*; do
+            if unzip -p "$f" 2>/dev/null | grep -a -l -E "sk-ant-[A-Za-z0-9_-]{10,}|BEGIN (RSA |EC )?PRIVATE KEY|xkeysib-|sk_live_|whsec_" >/dev/null; then echo "ERREUR : secret potentiel dans $f"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-${{ matrix.label }}
+          path: out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tests-plugin-${{ matrix.label }}
+          path: |
+            plugin-shots/
+            pluginval-logs/
+            recette.log
+      - name: Captures du plugin versionnées (Linux, lancement manuel)
+        if: always() && runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          D=docs/screenshots/plugin
+          rm -rf "$D" && mkdir -p "$D" && cp plugin-shots/*.png "$D"/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          git commit -m "Captures du plugin Ableton [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; git rebase --abort 2>/dev/null; sleep $((i * 7)); done
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: plugin-*
+          merge-multiple: true
+      - name: Ajouter à la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          TAG="v$VERSION"
+          ls -la dist
+          (cd dist && sha256sum *.zip > SHA256SUMS-plugin.txt)
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Live Machine Academy $VERSION" --notes "Plugin Ableton : voir LISEZMOI.txt dans l'archive."
+          fi
+          gh release upload "$TAG" dist/* --clobber

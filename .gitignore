@@ -19,3 +19,7 @@ docs/manual/*.pdf
 *.keystore
 # Clé partagée NON secrète (rôle de clé debug) : signature stable pour les mises à jour
 !app/debug.keystore
+
+# Sorties de compilation des outils et du plugin
+/tools/*/build/
+/plugin/build/

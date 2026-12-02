@@ -1,0 +1,30 @@
+LIVE MACHINE ACADEMY — PLUGIN POUR ABLETON LIVE 11 ET 12
+=========================================================
+
+Le plugin affiche les cours Ableton Live 11 et 12 de l'appli Live Machine Academy directement dans Live :
+leçons vérifiées dans le manuel officiel, étapes à cocher, exercices, quiz, quiz final et révision des erreurs.
+Ta progression se synchronise avec ton compte (téléphone, ordinateur, plugin). L'assistant IA est inclus avec Premium.
+Le son qui traverse le plugin n'est jamais modifié : tu peux le poser sur n'importe quelle piste ou sur le Master.
+
+INSTALLATION — WINDOWS
+1. Copie le dossier « Live Machine Academy.vst3 » dans : C:\Program Files\Common Files\VST3
+2. Dans Live : Préférences, onglet Plug-Ins : active les dossiers système VST3, puis lance une nouvelle analyse (Rescan).
+3. Dans le navigateur de Live, rubrique Plug-ins : glisse « Live Machine Academy » sur une piste.
+
+INSTALLATION — MAC (Apple Silicon et Intel)
+1. Copie « Live Machine Academy.vst3 » dans : ~/Library/Audio/Plug-Ins/VST3
+   (et, si tu utilises les Audio Units, « Live Machine Academy.component » dans : ~/Library/Audio/Plug-Ins/Components)
+2. Le plugin n'est pas notarié par Apple. Si macOS le bloque, ouvre le Terminal et tape :
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Live Machine Academy.vst3"
+3. Dans Live : Préférences, onglet Plug-Ins : active les dossiers système VST3 (ou les Audio Units), puis Rescan.
+
+UTILISATION
+- En haut : choix du cours (Live 12 ou Live 11), tempo et lecture de ton Set, ton compte.
+- À gauche : modules et leçons (✓ = leçon terminée), quiz final du module, révision de tes erreurs.
+- Onglets : Leçon (à suivre pendant que tu manipules Live), Quiz, Assistant IA.
+- Le cours et la leçon ouverts sont enregistrés dans ton Set : tu les retrouves en le rouvrant.
+- Connexion : le même compte que dans l'appli. Sans compte, la progression reste sur cet ordinateur.
+- Assistant IA : réservé aux membres Premium (abonnement sur le site ou mois gagnés au concours des lives).
+
+Données : la progression est enregistrée dans ton dossier utilisateur (Live Machine Academy/Plugin) et, si tu es
+connecté, copiée sur ton compte. Le plugin n'enregistre ni n'envoie jamais le son de tes pistes.
