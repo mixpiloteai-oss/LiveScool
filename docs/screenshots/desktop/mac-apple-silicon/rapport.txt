@@ -1,4 +1,4 @@
-Live Machine Academy 3.2.1 · Mac OS X aarch64 · Java 17.0.21.1
+Live Machine Academy 3.3.0 · Mac OS X aarch64 · Java 17.0.21.1
 Serveur : https://livescool-234303726601.europe-west1.run.app
 Mois en français : janvier
 HTTPS /health : HTTP 200
@@ -207,7 +207,7 @@ OK      860x600-texte-tres-grand-accueil.png
 OK      860x600-texte-tres-grand-lecon.png
 OK      860x600-texte-tres-grand-parametres.png
 
-RÉSUMÉ  Live Machine Academy 3.2.1 · Mac OS X aarch64 · Java 17.0.21.1
+RÉSUMÉ  Live Machine Academy 3.3.0 · Mac OS X aarch64 · Java 17.0.21.1
 RÉSUMÉ  Serveur : https://livescool-234303726601.europe-west1.run.app
 RÉSUMÉ  Mois en français : janvier
 RÉSUMÉ  HTTPS /health : HTTP 200
